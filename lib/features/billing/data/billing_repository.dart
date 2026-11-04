@@ -24,4 +24,84 @@ class BillingRepository {
     final data = await _client.get('/api/billing/invoices/$id');
     return Invoice.fromJson(data as Map<String, dynamic>);
   }
+
+  Future<Invoice> issueInvoice({
+    required bool isDelivery,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    final data = await _client.post(
+      '/api/billing/invoices',
+      body: {
+        'isDelivery': isDelivery,
+        'items': items,
+        'branchId': '00000000-0000-0000-0000-000000000000',
+      },
+    );
+    return Invoice.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<Invoice> collect({
+    required String id,
+    required String method,
+    required double amount,
+    double? receivedAmount,
+  }) async {
+    final payment = <String, dynamic>{
+      'method': method,
+      'amount': amount,
+    };
+    if (receivedAmount != null) {
+      payment['receivedAmount'] = receivedAmount;
+    }
+    final data = await _client.post(
+      '/api/billing/invoices/$id/collect',
+      body: {
+        'payments': [payment],
+      },
+    );
+    return Invoice.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<Invoice> leaveAsDebt({
+    required String id,
+    required String debtorName,
+    String? method,
+    double? amount,
+    double? receivedAmount,
+  }) async {
+    final body = <String, dynamic>{
+      'debtorName': debtorName,
+    };
+    if (method != null && amount != null) {
+      final payment = <String, dynamic>{
+        'method': method,
+        'amount': amount,
+      };
+      if (receivedAmount != null) {
+        payment['receivedAmount'] = receivedAmount;
+      }
+      body['payments'] = [payment];
+    }
+    final data = await _client.post(
+      '/api/billing/invoices/$id/debt',
+      body: body,
+    );
+    return Invoice.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<Invoice> cancel(String id) async {
+    final data = await _client.post('/api/billing/invoices/$id/cancel');
+    return Invoice.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<Invoice> editItems({
+    required String id,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    final data = await _client.put(
+      '/api/billing/invoices/$id/items',
+      body: {'items': items},
+    );
+    return Invoice.fromJson(data as Map<String, dynamic>);
+  }
 }

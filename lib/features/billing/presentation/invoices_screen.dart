@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:pirry_ledger_core/core/http/api_exception.dart';
 import 'package:pirry_ledger_standard/features/billing/data/billing_models.dart';
@@ -44,6 +45,20 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
     }
   }
 
+  Future<void> _cancel(Invoice inv) async {
+    try {
+      await ref.read(billingRepositoryProvider).cancel(inv.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Factura anulada.')));
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e is ApiException ? e.message : 'Error.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -70,6 +85,30 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                         return ListTile(
                           title: Text('${inv.state} - \$${inv.total.toStringAsFixed(2)}'),
                           subtitle: Text(inv.issuedAtUtc.toLocal().toString()),
+                          trailing: inv.state == 'Issued'
+                              ? Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    TextButton(
+                                      onPressed: () => context.push('/collect-payment/${inv.id}'),
+                                      child: const Text('Cobrar'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => context.push('/leave-as-debt/${inv.id}'),
+                                      child: const Text('Deuda'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => context.push('/edit-items/${inv.id}'),
+                                      child: const Text('Editar'),
+                                    ),
+                                  ],
+                                )
+                              : (inv.state == 'Paid' || inv.state == 'InDebt')
+                                  ? TextButton(
+                                      onPressed: () => _cancel(inv),
+                                      child: const Text('Anular'),
+                                    )
+                                  : null,
                         );
                       },
                     ),

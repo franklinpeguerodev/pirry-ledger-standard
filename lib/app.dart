@@ -6,6 +6,10 @@ import 'package:pirry_ledger_core/features/auth/presentation/auth_controller.dar
 import 'package:pirry_ledger_standard/features/auth/presentation/login_screen.dart';
 import 'package:pirry_ledger_standard/features/billing/presentation/products_screen.dart';
 import 'package:pirry_ledger_standard/features/billing/presentation/invoices_screen.dart';
+import 'package:pirry_ledger_standard/features/billing/presentation/issue_invoice_screen.dart';
+import 'package:pirry_ledger_standard/features/billing/presentation/collect_payment_screen.dart';
+import 'package:pirry_ledger_standard/features/billing/presentation/leave_as_debt_screen.dart';
+import 'package:pirry_ledger_standard/features/billing/presentation/edit_items_screen.dart';
 import 'package:pirry_ledger_standard/shared/widgets/blocked_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -42,6 +46,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   onPressed: () => context.push('/invoices'),
                   child: const Text('Facturas'),
                 ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () => context.push('/issue-invoice'),
+                  child: const Text('Emitir factura'),
+                ),
               ],
             ),
           ),
@@ -54,6 +63,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/invoices',
         builder: (context, state) => const InvoicesScreen(),
+      ),
+      GoRoute(
+        path: '/issue-invoice',
+        builder: (context, state) => const IssueInvoiceScreen(),
+      ),
+      GoRoute(
+        path: '/collect-payment/:id',
+        builder: (context, state) => CollectPaymentScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/leave-as-debt/:id',
+        builder: (context, state) => LeaveAsDebtScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/edit-items/:id',
+        builder: (context, state) => EditItemsScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/blocked',
