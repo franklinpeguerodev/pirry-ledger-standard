@@ -72,9 +72,18 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                           title: Text('${inv.state} - \$${inv.total.toStringAsFixed(2)}'),
                           subtitle: Text(inv.issuedAtUtc.toLocal().toString()),
                           trailing: inv.state == 'Issued'
-                              ? TextButton(
-                                  onPressed: () => context.push('/collect-payment/${inv.id}'),
-                                  child: const Text('Cobrar'),
+                              ? Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    TextButton(
+                                      onPressed: () => context.push('/collect-payment/${inv.id}'),
+                                      child: const Text('Cobrar'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => context.push('/leave-as-debt/${inv.id}'),
+                                      child: const Text('Deuda'),
+                                    ),
+                                  ],
                                 )
                               : null,
                         );

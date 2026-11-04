@@ -61,4 +61,31 @@ class BillingRepository {
     );
     return Invoice.fromJson(data as Map<String, dynamic>);
   }
+
+  Future<Invoice> leaveAsDebt({
+    required String id,
+    required String debtorName,
+    String? method,
+    double? amount,
+    double? receivedAmount,
+  }) async {
+    final body = <String, dynamic>{
+      'debtorName': debtorName,
+    };
+    if (method != null && amount != null) {
+      final payment = <String, dynamic>{
+        'method': method,
+        'amount': amount,
+      };
+      if (receivedAmount != null) {
+        payment['receivedAmount'] = receivedAmount;
+      }
+      body['payments'] = [payment];
+    }
+    final data = await _client.post(
+      '/api/billing/invoices/$id/debt',
+      body: body,
+    );
+    return Invoice.fromJson(data as Map<String, dynamic>);
+  }
 }
