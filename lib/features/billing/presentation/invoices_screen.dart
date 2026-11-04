@@ -45,6 +45,20 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
     }
   }
 
+  Future<void> _cancel(Invoice inv) async {
+    try {
+      await ref.read(billingRepositoryProvider).cancel(inv.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Factura anulada.')));
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e is ApiException ? e.message : 'Error.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -85,7 +99,12 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                                     ),
                                   ],
                                 )
-                              : null,
+                              : (inv.state == 'Paid' || inv.state == 'InDebt')
+                                  ? TextButton(
+                                      onPressed: () => _cancel(inv),
+                                      child: const Text('Anular'),
+                                    )
+                                  : null,
                         );
                       },
                     ),
