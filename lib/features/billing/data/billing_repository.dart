@@ -93,4 +93,15 @@ class BillingRepository {
     final data = await _client.post('/api/billing/invoices/$id/cancel');
     return Invoice.fromJson(data as Map<String, dynamic>);
   }
+
+  Future<Invoice> editItems({
+    required String id,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    final data = await _client.put(
+      '/api/billing/invoices/$id/items',
+      body: {'items': items},
+    );
+    return Invoice.fromJson(data as Map<String, dynamic>);
+  }
 }
