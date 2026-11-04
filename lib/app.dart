@@ -7,6 +7,7 @@ import 'package:pirry_ledger_standard/features/auth/presentation/login_screen.da
 import 'package:pirry_ledger_standard/features/billing/presentation/products_screen.dart';
 import 'package:pirry_ledger_standard/features/billing/presentation/invoices_screen.dart';
 import 'package:pirry_ledger_standard/features/billing/presentation/issue_invoice_screen.dart';
+import 'package:pirry_ledger_standard/features/billing/presentation/collect_payment_screen.dart';
 import 'package:pirry_ledger_standard/shared/widgets/blocked_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -64,6 +65,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/issue-invoice',
         builder: (context, state) => const IssueInvoiceScreen(),
+      ),
+      GoRoute(
+        path: '/collect-payment/:id',
+        builder: (context, state) => CollectPaymentScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/blocked',
