@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:pirry_ledger_core/features/auth/presentation/auth_controller.dart';
+import 'package:pirry_ledger_standard/features/auth/presentation/login_screen.dart';
+import 'package:pirry_ledger_standard/features/billing/presentation/products_screen.dart';
+import 'package:pirry_ledger_standard/features/billing/presentation/invoices_screen.dart';
+import 'package:pirry_ledger_standard/shared/widgets/blocked_screen.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final auth = ref.watch(authControllerProvider);
+
+  return GoRouter(
+    initialLocation: '/login',
+    redirect: (context, state) {
+      final loggedIn = auth.isAuthenticated;
+      final loggingIn = state.matchedLocation == '/login';
+      if (!loggedIn && !loggingIn) return '/login';
+      if (loggedIn && loggingIn) return '/home';
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/home',
+        builder: (context, state) => Scaffold(
+          appBar: AppBar(title: const Text('Pirry Ledger Standard')),
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FilledButton(
+                  onPressed: () => context.push('/products'),
+                  child: const Text('Productos'),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () => context.push('/invoices'),
+                  child: const Text('Facturas'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/products',
+        builder: (context, state) => const ProductsScreen(),
+      ),
+      GoRoute(
+        path: '/invoices',
+        builder: (context, state) => const InvoicesScreen(),
+      ),
+      GoRoute(
+        path: '/blocked',
+        builder: (context, state) => const BlockedScreen(),
+      ),
+    ],
+  );
+});
+
+class PirryLedgerStandardApp extends ConsumerWidget {
+  const PirryLedgerStandardApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    return MaterialApp.router(
+      title: 'Pirry Ledger Standard',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        useMaterial3: true,
+      ),
+      routerConfig: router,
+    );
+  }
+}
