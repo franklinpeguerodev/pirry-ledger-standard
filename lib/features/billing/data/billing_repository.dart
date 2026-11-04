@@ -39,4 +39,26 @@ class BillingRepository {
     );
     return Invoice.fromJson(data as Map<String, dynamic>);
   }
+
+  Future<Invoice> collect({
+    required String id,
+    required String method,
+    required double amount,
+    double? receivedAmount,
+  }) async {
+    final payment = <String, dynamic>{
+      'method': method,
+      'amount': amount,
+    };
+    if (receivedAmount != null) {
+      payment['receivedAmount'] = receivedAmount;
+    }
+    final data = await _client.post(
+      '/api/billing/invoices/$id/collect',
+      body: {
+        'payments': [payment],
+      },
+    );
+    return Invoice.fromJson(data as Map<String, dynamic>);
+  }
 }

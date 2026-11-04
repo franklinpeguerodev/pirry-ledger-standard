@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:pirry_ledger_core/core/http/api_exception.dart';
 import 'package:pirry_ledger_standard/features/billing/data/billing_models.dart';
@@ -70,6 +71,12 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                         return ListTile(
                           title: Text('${inv.state} - \$${inv.total.toStringAsFixed(2)}'),
                           subtitle: Text(inv.issuedAtUtc.toLocal().toString()),
+                          trailing: inv.state == 'Issued'
+                              ? TextButton(
+                                  onPressed: () => context.push('/collect-payment/${inv.id}'),
+                                  child: const Text('Cobrar'),
+                                )
+                              : null,
                         );
                       },
                     ),
