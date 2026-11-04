@@ -97,6 +97,10 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                                       onPressed: () => context.push('/leave-as-debt/${inv.id}'),
                                       child: const Text('Deuda'),
                                     ),
+                                    TextButton(
+                                      onPressed: () => context.push('/edit-items/${inv.id}'),
+                                      child: const Text('Editar'),
+                                    ),
                                   ],
                                 )
                               : (inv.state == 'Paid' || inv.state == 'InDebt')
