@@ -24,4 +24,19 @@ class BillingRepository {
     final data = await _client.get('/api/billing/invoices/$id');
     return Invoice.fromJson(data as Map<String, dynamic>);
   }
+
+  Future<Invoice> issueInvoice({
+    required bool isDelivery,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    final data = await _client.post(
+      '/api/billing/invoices',
+      body: {
+        'isDelivery': isDelivery,
+        'items': items,
+        'branchId': '00000000-0000-0000-0000-000000000000',
+      },
+    );
+    return Invoice.fromJson(data as Map<String, dynamic>);
+  }
 }
