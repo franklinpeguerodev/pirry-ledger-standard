@@ -366,7 +366,7 @@ packages:
       path: "../pirry-ledger-core"
       relative: true
     source: path
-    version: "1.0.0"
+    version: "1.1.0"
   platform:
     dependency: transitive
     description:
