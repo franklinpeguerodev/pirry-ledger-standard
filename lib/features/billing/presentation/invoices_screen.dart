@@ -45,17 +45,50 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
     }
   }
 
-  Future<void> _cancel(Invoice inv) async {
+  bool _updating = false;
+
+  Future<void> _update(Invoice inv, {required bool notDelivered}) async {
+    if (_updating) return;
+    setState(() => _updating = true);
     try {
-      await ref.read(billingRepositoryProvider).cancel(inv.id);
+      final repository = ref.read(billingRepositoryProvider);
+      if (notDelivered) {
+        await repository.markNotDelivered(inv.id);
+      } else {
+        await repository.cancel(inv.id);
+      }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Factura anulada.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            notDelivered
+                ? 'Factura marcada como no entregada.'
+                : 'Factura anulada.',
+          ),
+        ),
+      );
       await _load();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e is ApiException ? e.message : 'Error.')),
+        SnackBar(
+          content: Text(
+            e is ApiException ? e.message : 'No se pudo actualizar la factura.',
+          ),
+          action:
+              !notDelivered &&
+                  (inv.state == 'Paid' || inv.state == 'InDebt') &&
+                  e is ApiException &&
+                  (e.statusCode == 403 || e.statusCode == 409)
+              ? SnackBarAction(
+                  label: 'Mis solicitudes',
+                  onPressed: () => context.push('/permissions'),
+                )
+              : null,
+        ),
       );
+    } finally {
+      if (mounted) setState(() => _updating = false);
     }
   }
 
@@ -66,52 +99,75 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_error!),
-                      const SizedBox(height: 12),
-                      FilledButton(onPressed: _load, child: const Text('Reintentar')),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_error!),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: _load,
+                    child: const Text('Reintentar'),
                   ),
-                )
-              : _invoices.isEmpty
-                  ? const Center(child: Text('Sin facturas.'))
-                  : ListView.builder(
-                      itemCount: _invoices.length,
-                      itemBuilder: (ctx, i) {
-                        final inv = _invoices[i];
-                        return ListTile(
-                          title: Text('${inv.state} - \$${inv.total.toStringAsFixed(2)}'),
-                          subtitle: Text(inv.issuedAtUtc.toLocal().toString()),
-                          trailing: inv.state == 'Issued'
-                              ? Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    TextButton(
-                                      onPressed: () => context.push('/collect-payment/${inv.id}'),
-                                      child: const Text('Cobrar'),
-                                    ),
-                                    TextButton(
-                                      onPressed: () => context.push('/leave-as-debt/${inv.id}'),
-                                      child: const Text('Deuda'),
-                                    ),
-                                    TextButton(
-                                      onPressed: () => context.push('/edit-items/${inv.id}'),
-                                      child: const Text('Editar'),
-                                    ),
-                                  ],
-                                )
-                              : (inv.state == 'Paid' || inv.state == 'InDebt')
-                                  ? TextButton(
-                                      onPressed: () => _cancel(inv),
-                                      child: const Text('Anular'),
-                                    )
-                                  : null,
-                        );
-                      },
-                    ),
+                ],
+              ),
+            )
+          : _invoices.isEmpty
+          ? const Center(child: Text('Sin facturas.'))
+          : ListView.builder(
+              itemCount: _invoices.length,
+              itemBuilder: (ctx, i) {
+                final inv = _invoices[i];
+                return ListTile(
+                  title: Text(
+                    '${inv.state} - \$${inv.total.toStringAsFixed(2)}',
+                  ),
+                  subtitle: Text(inv.issuedAtUtc.toLocal().toString()),
+                  trailing: ['Issued', 'Paid', 'InDebt'].contains(inv.state)
+                      ? PopupMenuButton<String>(
+                          tooltip: 'Acciones de la factura',
+                          enabled: !_updating,
+                          onSelected: (action) {
+                            if (action == 'cancel' ||
+                                action == 'not-delivered') {
+                              _update(
+                                inv,
+                                notDelivered: action == 'not-delivered',
+                              );
+                            } else {
+                              context.push('/$action/${inv.id}');
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            if (inv.state == 'Issued') ...[
+                              const PopupMenuItem(
+                                value: 'collect-payment',
+                                child: Text('Cobrar'),
+                              ),
+                              const PopupMenuItem(
+                                value: 'leave-as-debt',
+                                child: Text('Dejar como deuda'),
+                              ),
+                              const PopupMenuItem(
+                                value: 'edit-items',
+                                child: Text('Editar'),
+                              ),
+                              if (inv.isDelivery)
+                                const PopupMenuItem(
+                                  value: 'not-delivered',
+                                  child: Text('Marcar como no entregada'),
+                                ),
+                            ],
+                            const PopupMenuItem(
+                              value: 'cancel',
+                              child: Text('Anular'),
+                            ),
+                          ],
+                        )
+                      : null,
+                );
+              },
+            ),
     );
   }
 }

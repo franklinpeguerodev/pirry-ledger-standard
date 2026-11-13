@@ -89,6 +89,11 @@ class BillingRepository {
     return Invoice.fromJson(data as Map<String, dynamic>);
   }
 
+  Future<Invoice> markNotDelivered(String id) async {
+    final data = await _client.post('/api/billing/invoices/$id/not-delivered');
+    return Invoice.fromJson(data as Map<String, dynamic>);
+  }
+
   Future<Invoice> cancel(String id) async {
     final data = await _client.post('/api/billing/invoices/$id/cancel');
     return Invoice.fromJson(data as Map<String, dynamic>);
