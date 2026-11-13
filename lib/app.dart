@@ -12,6 +12,9 @@ import 'package:pirry_ledger_standard/features/billing/presentation/leave_as_deb
 import 'package:pirry_ledger_standard/features/billing/presentation/edit_items_screen.dart';
 import 'package:pirry_ledger_standard/shared/widgets/blocked_screen.dart';
 
+import 'features/auth/presentation/change_password_screen.dart';
+import 'features/billing/presentation/permissions_screen.dart';
+
 final routerProvider = Provider<GoRouter>((ref) {
   final auth = ref.watch(authControllerProvider);
 
@@ -25,14 +28,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/home',
         builder: (context, state) => Scaffold(
-          appBar: AppBar(title: const Text('Pirry Ledger Standard')),
+          appBar: AppBar(
+            title: const Text('Pirry Ledger Standard'),
+            actions: [
+              IconButton(
+                tooltip: 'Cambiar contraseña',
+                icon: const Icon(Icons.password),
+                onPressed: () => context.push('/change-password'),
+              ),
+            ],
+          ),
           body: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -50,6 +59,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 FilledButton(
                   onPressed: () => context.push('/issue-invoice'),
                   child: const Text('Emitir factura'),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () => context.push('/permissions'),
+                  child: const Text('Mis solicitudes'),
                 ),
               ],
             ),
@@ -70,15 +84,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/collect-payment/:id',
-        builder: (context, state) => CollectPaymentScreen(id: state.pathParameters['id']!),
+        builder: (context, state) =>
+            CollectPaymentScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/leave-as-debt/:id',
-        builder: (context, state) => LeaveAsDebtScreen(id: state.pathParameters['id']!),
+        builder: (context, state) =>
+            LeaveAsDebtScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/edit-items/:id',
-        builder: (context, state) => EditItemsScreen(id: state.pathParameters['id']!),
+        builder: (context, state) =>
+            EditItemsScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/change-password',
+        builder: (context, state) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: '/permissions',
+        builder: (context, state) => const PermissionsScreen(),
       ),
       GoRoute(
         path: '/blocked',
