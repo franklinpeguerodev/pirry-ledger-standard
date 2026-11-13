@@ -31,44 +31,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/home',
-        builder: (context, state) => Scaffold(
-          appBar: AppBar(
-            title: const Text('Pirry Ledger Standard'),
-            actions: [
-              IconButton(
-                tooltip: 'Cambiar contraseña',
-                icon: const Icon(Icons.password),
-                onPressed: () => context.push('/change-password'),
-              ),
-            ],
-          ),
-          body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FilledButton(
-                  onPressed: () => context.push('/products'),
-                  child: const Text('Productos'),
-                ),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: () => context.push('/invoices'),
-                  child: const Text('Facturas'),
-                ),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: () => context.push('/issue-invoice'),
-                  child: const Text('Emitir factura'),
-                ),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: () => context.push('/permissions'),
-                  child: const Text('Mis solicitudes'),
-                ),
-              ],
-            ),
-          ),
-        ),
+        builder: (context, state) => const IssueInvoiceScreen(),
       ),
       GoRoute(
         path: '/products',
