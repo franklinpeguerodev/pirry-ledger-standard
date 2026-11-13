@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pirry_ledger_core/ui/pirry_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,37 +14,100 @@ import 'package:pirry_ledger_standard/features/billing/presentation/edit_items_s
 import 'package:pirry_ledger_standard/shared/widgets/blocked_screen.dart';
 
 import 'features/auth/presentation/change_password_screen.dart';
+import 'features/auth/presentation/profile_screen.dart';
+import 'features/billing/presentation/invoice_detail_screen.dart';
 import 'features/billing/presentation/permissions_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final auth = ref.watch(authControllerProvider);
+  final refresh = ValueNotifier(
+    ref.read(authControllerProvider).isAuthenticated,
+  );
+  ref.listen(
+    authControllerProvider.select((auth) => auth.isAuthenticated),
+    (_, authenticated) => refresh.value = authenticated,
+  );
 
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: '/login',
+    refreshListenable: refresh,
     redirect: (context, state) {
-      final loggedIn = auth.isAuthenticated;
+      final loggedIn = refresh.value;
       final loggingIn = state.matchedLocation == '/login';
       if (!loggedIn && !loggingIn) return '/login';
-      if (loggedIn && loggingIn) return '/home';
+      if (loggedIn && loggingIn) return '/issue-invoice';
       return null;
     },
     routes: [
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-      GoRoute(
-        path: '/home',
-        builder: (context, state) => const IssueInvoiceScreen(),
-      ),
+      GoRoute(path: '/home', redirect: (_, _) => '/issue-invoice'),
       GoRoute(
         path: '/products',
         builder: (context, state) => const ProductsScreen(),
       ),
-      GoRoute(
-        path: '/invoices',
-        builder: (context, state) => const InvoicesScreen(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => Scaffold(
+          body: shell,
+          bottomNavigationBar: NavigationBar(
+            backgroundColor: const Color(0xFF191716),
+            indicatorColor: const Color(0xFFFFC928),
+            labelTextStyle: const WidgetStatePropertyAll(
+              TextStyle(color: Colors.white),
+            ),
+            selectedIndex: shell.currentIndex,
+            onDestinationSelected: (index) => shell.goBranch(index),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.point_of_sale_outlined, color: Colors.white),
+                selectedIcon: Icon(
+                  Icons.point_of_sale_rounded,
+                  color: Colors.black,
+                ),
+                label: 'Facturar',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.history_rounded, color: Colors.white),
+                selectedIcon: Icon(Icons.history_rounded, color: Colors.black),
+                label: 'Historial',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline_rounded, color: Colors.white),
+                selectedIcon: Icon(Icons.person_rounded, color: Colors.black),
+                label: 'Perfil',
+              ),
+            ],
+          ),
+        ),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/issue-invoice',
+                builder: (_, _) => const IssueInvoiceScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/invoices',
+                builder: (_, _) => const InvoicesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (_, _) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
-        path: '/issue-invoice',
-        builder: (context, state) => const IssueInvoiceScreen(),
+        path: '/invoices/:id',
+        builder: (context, state) =>
+            InvoiceDetailScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/collect-payment/:id',
@@ -74,6 +138,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
+  return router;
 });
 
 class PirryLedgerStandardApp extends ConsumerWidget {
@@ -84,10 +153,7 @@ class PirryLedgerStandardApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: 'Pirry Ledger Standard',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useMaterial3: true,
-      ),
+      theme: pirryTheme(),
       routerConfig: router,
     );
   }

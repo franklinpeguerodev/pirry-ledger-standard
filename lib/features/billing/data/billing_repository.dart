@@ -1,4 +1,5 @@
 import 'package:pirry_ledger_core/core/http/api_client.dart';
+
 import 'billing_models.dart';
 
 class BillingRepository {
@@ -6,8 +7,28 @@ class BillingRepository {
 
   final ApiClient _client;
 
-  Future<List<Product>> listProducts() async {
-    final data = await _client.get('/api/billing/products');
+  Future<List<ProductCategory>> listProductCategories() async {
+    final data = await _client.get('/api/billing/categories');
+    return (data as List<dynamic>)
+        .map((item) => ProductCategory.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<List<Product>> listProducts({
+    String? categoryId,
+    String? subcategoryId,
+    bool unclassified = false,
+  }) async {
+    final query = <String, String>{
+      if (categoryId != null) 'categoryId': categoryId,
+      if (subcategoryId != null) 'subcategoryId': subcategoryId,
+      if (unclassified) 'unclassified': 'true',
+    };
+    final path = Uri(
+      path: '/api/billing/products',
+      queryParameters: query.isEmpty ? null : query,
+    );
+    final data = await _client.get(path.toString());
     return (data as List<dynamic>)
         .map((e) => Product.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -46,10 +67,7 @@ class BillingRepository {
     required double amount,
     double? receivedAmount,
   }) async {
-    final payment = <String, dynamic>{
-      'method': method,
-      'amount': amount,
-    };
+    final payment = <String, dynamic>{'method': method, 'amount': amount};
     if (receivedAmount != null) {
       payment['receivedAmount'] = receivedAmount;
     }
@@ -69,14 +87,9 @@ class BillingRepository {
     double? amount,
     double? receivedAmount,
   }) async {
-    final body = <String, dynamic>{
-      'debtorName': debtorName,
-    };
+    final body = <String, dynamic>{'debtorName': debtorName};
     if (method != null && amount != null) {
-      final payment = <String, dynamic>{
-        'method': method,
-        'amount': amount,
-      };
+      final payment = <String, dynamic>{'method': method, 'amount': amount};
       if (receivedAmount != null) {
         payment['receivedAmount'] = receivedAmount;
       }

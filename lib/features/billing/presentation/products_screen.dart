@@ -15,7 +15,12 @@ class ProductsScreen extends ConsumerStatefulWidget {
 }
 
 class _ProductsScreenState extends ConsumerState<ProductsScreen> {
+  static const _unclassified = 'unclassified';
+
   List<Product> _products = const [];
+  List<ProductCategory>? _categories;
+  String? _categoryId;
+  String? _subcategoryId;
   bool _loading = true;
   String? _error;
 
@@ -40,9 +45,18 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       _error = null;
     });
     try {
-      final list = await ref.read(billingRepositoryProvider).listProducts();
+      final repository = ref.read(billingRepositoryProvider);
+      final categories =
+          _categories ?? await repository.listProductCategories();
+      final unclassified = _categoryId == _unclassified;
+      final list = await repository.listProducts(
+        categoryId: unclassified ? null : _categoryId,
+        subcategoryId: _subcategoryId,
+        unclassified: unclassified,
+      );
       if (!mounted) return;
       setState(() {
+        _categories = categories;
         _products = list;
         _loading = false;
       });
@@ -55,37 +69,154 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     }
   }
 
+  Widget _buildFilters(List<ProductCategory> categories) {
+    final subcategories = [
+      for (final category in categories)
+        if (category.id == _categoryId) ...category.subcategories,
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DropdownButton<String>(
+            isExpanded: true,
+            value: _categoryId ?? '',
+            items: [
+              const DropdownMenuItem(
+                value: '',
+                child: Text('Todas las categorías'),
+              ),
+              const DropdownMenuItem(
+                value: _unclassified,
+                child: Text('Sin categoría'),
+              ),
+              for (final category in categories)
+                DropdownMenuItem(
+                  value: category.id,
+                  child: Text(category.name, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: _loading
+                ? null
+                : (value) {
+                    _categoryId = value == '' ? null : value;
+                    _subcategoryId = null;
+                    _load();
+                  },
+          ),
+          if (subcategories.isNotEmpty)
+            DropdownButton<String>(
+              isExpanded: true,
+              value: _subcategoryId ?? '',
+              items: [
+                const DropdownMenuItem(
+                  value: '',
+                  child: Text('Todas las subcategorías'),
+                ),
+                for (final subcategory in subcategories)
+                  DropdownMenuItem(
+                    value: subcategory.id,
+                    child: Text(
+                      subcategory.name,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: _loading
+                  ? null
+                  : (value) {
+                      _subcategoryId = value == '' ? null : value;
+                      _load();
+                    },
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Productos')),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_error!),
-                      const SizedBox(height: 12),
-                      FilledButton(onPressed: _load, child: const Text('Reintentar')),
-                    ],
-                  ),
-                )
-              : _products.isEmpty
-                  ? const Center(child: Text('Sin productos.'))
-                  : ListView.builder(
-                      itemCount: _products.length,
-                      itemBuilder: (ctx, i) {
-                        final p = _products[i];
-                        return ListTile(
-                          leading: ProductImageThumbnail(imageKey: p.imageKey),
-                          title: Text(p.name),
-                          subtitle: Text(p.description ?? ''),
-                          trailing: Text('\$${p.price.toStringAsFixed(2)}'),
-                        );
-                      },
-                    ),
+      body: Column(
+        children: [
+          if (_categories case final categories?) _buildFilters(categories),
+          Expanded(child: _buildResults()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResults() {
+    return _loading
+        ? const Center(child: CircularProgressIndicator())
+        : _error != null
+        ? Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_error!),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: _load, child: const Text('Reintentar')),
+              ],
+            ),
+          )
+        : _products.isEmpty
+        ? const Center(child: Text('Sin productos.'))
+        : _buildGroupedProducts(_categories ?? const []);
+  }
+
+  Widget _buildGroupedProducts(List<ProductCategory> categories) {
+    final categoryBySubcategory = {
+      for (final category in categories)
+        for (final subcategory in category.subcategories)
+          subcategory.id: category.id,
+    };
+    final productsByCategory = <String?, List<Product>>{};
+    for (final product in _products) {
+      final categoryId = categoryBySubcategory[product.subcategoryId];
+      (productsByCategory[categoryId] ??= []).add(product);
+    }
+
+    final rows = <Object>[
+      for (final category in categories)
+        if (productsByCategory[category.id] case final products?) ...[
+          category.name,
+          ...products,
+        ],
+      if (productsByCategory[null] case final products?) ...[
+        'Sin categoría',
+        ...products,
+      ],
+    ];
+
+    return ListView.builder(
+      itemCount: rows.length,
+      itemBuilder: (context, index) {
+        final row = rows[index];
+        if (row is String) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Semantics(
+              header: true,
+              child: Text(row, style: Theme.of(context).textTheme.titleMedium),
+            ),
+          );
+        }
+        final product = row as Product;
+        final description = product.description?.trim();
+        return Card(
+          child: ListTile(
+            leading: ProductImageThumbnail(imageKey: product.imageKey),
+            title: Text(product.name),
+            subtitle: description == null || description.isEmpty
+                ? null
+                : Text(description),
+            trailing: Text('\$${product.price.toStringAsFixed(2)}'),
+          ),
+        );
+      },
     );
   }
 }
