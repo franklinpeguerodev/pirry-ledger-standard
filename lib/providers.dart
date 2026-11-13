@@ -6,3 +6,4 @@ import 'package:pirry_ledger_standard/features/billing/data/billing_repository.d
 final billingRepositoryProvider = Provider<BillingRepository>((ref) {
   return BillingRepository(ref.read(apiClientProvider));
 });
+final invoiceHistoryRevisionProvider = StateProvider<int>((ref) => 0);
