@@ -49,3 +49,4 @@ app.*.map.json
 
 # Local dev only (never commit)
 pubspec_overrides.yaml
+/.agents/skills/
