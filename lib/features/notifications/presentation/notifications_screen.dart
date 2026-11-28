@@ -1,10 +1,55 @@
 import 'package:pirry_ledger_standard/shared/widgets/refreshable_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+
+import 'dart:math' as math;
+
 import 'package:pirry_ledger_core/core/http/api_exception.dart';
 
 import '../notification_providers.dart';
+
+Future<void> showNotificationsModal(
+  BuildContext context,
+) => showGeneralDialog<void>(
+  context: context,
+  barrierDismissible: true,
+  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+  barrierColor: Colors.black.withValues(alpha: .55),
+  transitionDuration: MediaQuery.disableAnimationsOf(context)
+      ? Duration.zero
+      : const Duration(milliseconds: 180),
+  pageBuilder: (context, animation, secondaryAnimation) => SafeArea(
+    child: LayoutBuilder(
+      builder: (context, constraints) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
+        child: SizedBox(
+          width: 440,
+          height: math.min(440, constraints.maxHeight * .60),
+          child: const NotificationsScreen(isModal: true),
+        ),
+      ),
+    ),
+  ),
+  transitionBuilder: (context, animation, secondaryAnimation, child) {
+    final curve = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+    );
+    return FadeTransition(
+      opacity: curve,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: .96, end: 1).animate(curve),
+        child: child,
+      ),
+    );
+  },
+);
 
 class NotificationAction extends ConsumerWidget {
   const NotificationAction({super.key});
@@ -27,14 +72,15 @@ class NotificationAction extends ConsumerWidget {
       ),
       onPressed: () async {
         ref.invalidate(inboxProvider);
-        await context.push('/notifications');
+        await showNotificationsModal(context);
       },
     );
   }
 }
 
 class NotificationsScreen extends ConsumerStatefulWidget {
-  const NotificationsScreen({super.key});
+  const NotificationsScreen({this.isModal = false, super.key});
+  final bool isModal;
   @override
   ConsumerState<NotificationsScreen> createState() =>
       _NotificationsScreenState();
@@ -76,7 +122,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final inbox = ref.watch(inboxProvider);
     final unread = inbox.asData?.value.any((notice) => !notice.isRead) ?? false;
     return Scaffold(
-      appBar: AppBar(title: const Text('Mis avisos')),
+      appBar: AppBar(
+        automaticallyImplyLeading: !widget.isModal,
+        title: const Text('Mis avisos'),
+        actions: [
+          if (widget.isModal)
+            IconButton(
+              tooltip: 'Cerrar',
+              icon: const Icon(Icons.close_rounded),
+              onPressed: () => Navigator.pop(context),
+            ),
+        ],
+      ),
       body: RefreshableContent(
         onRefresh: () async {
           if (!_saving) {
