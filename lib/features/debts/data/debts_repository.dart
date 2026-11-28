@@ -47,4 +47,15 @@ class DebtsRepository {
   Future<DebtSummary> get(String id) async => DebtSummary.fromJson(
     await _client.get('/api/billing/debts/$id') as Map<String, dynamic>,
   );
+
+  Future<DebtSummary> registerPayment(
+    String id,
+    double amount,
+    String method,
+  ) async => DebtSummary.fromJson(
+    await _client.post(
+      '/api/billing/invoices/$id/payments',
+      body: {'amount': amount, 'method': method},
+    ) as Map<String, dynamic>,
+  );
 }

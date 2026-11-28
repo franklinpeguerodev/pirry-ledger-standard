@@ -2,6 +2,12 @@
 
 ## Deudas de la sucursal
 
+El detalle permite abonar en efectivo o transferencia. Se valida un monto
+positivo con máximo dos decimales y hasta el saldo. Una transferencia mantiene
+el saldo y bloquea nuevos abonos hasta su resolución administrativa. Los abonos
+pueden registrarse con la jornada cerrada. El detalle y el historial de facturas
+se actualizan después de la confirmación del servidor.
+
 Desde el icono de deudas en caja se consultan las pendientes y saldadas de la
 sucursal de la sesión, incluidas las de otros emisores. El detalle muestra
 deudor, factura, total, saldo y transferencia pendiente. El botón Actualizar

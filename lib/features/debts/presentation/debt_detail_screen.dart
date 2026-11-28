@@ -4,6 +4,8 @@ import 'package:pirry_ledger_core/core/http/api_exception.dart';
 
 import '../data/debts_repository.dart';
 import '../debt_providers.dart';
+import '../../../providers.dart';
+import 'debt_payment_dialog.dart';
 
 class DebtDetailScreen extends ConsumerStatefulWidget {
   const DebtDetailScreen({required this.id, super.key});
@@ -17,6 +19,17 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
   Future<DebtSummary> _load() =>
       ref.read(debtsRepositoryProvider).get(widget.id);
   void _refresh() => setState(() => _debt = _load());
+
+  Future<void> _pay(DebtSummary debt) async {
+    final updated = await showDialog<DebtSummary>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => DebtPaymentDialog(debt: debt),
+    );
+    if (!mounted || updated == null) return;
+    setState(() => _debt = Future.value(updated));
+    ref.read(invoiceHistoryRevisionProvider.notifier).state++;
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -74,6 +87,21 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
               'Saldo RD\$ ${debt.outstandingAmount.toStringAsFixed(2)}',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed:
+                  debt.isSettled ||
+                      debt.hasPendingTransfer ||
+                      debt.outstandingAmount <= 0
+                  ? null
+                  : () => _pay(debt),
+              icon: const Icon(Icons.payments_outlined),
+              label: const Text('Registrar abono'),
+            ),
+            if (debt.hasPendingTransfer)
+              const Text(
+                'La transferencia requiere resolución administrativa antes de registrar otro abono.',
+              ),
           ],
         );
       },
