@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+
+import 'dart:ui' show ImageFilter;
+
+import '../../features/auth/presentation/profile_screen.dart';
 
 import 'standard_theme.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
@@ -46,7 +49,25 @@ class ProfileAction extends StatelessWidget {
       IconButton(
         tooltip: 'Mi cuenta',
         icon: const Icon(Icons.account_circle_outlined),
-        onPressed: () => context.push('/profile'),
+        onPressed: () => showDialog<void>(
+          context: context,
+          barrierColor: Theme.of(context).colorScheme.scrim
+              .withValues(alpha: .30),
+          builder: (context) => Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: .8, sigmaY: .8),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+              const ProfileScreen(isModal: true),
+            ],
+          ),
+        ),
       ),
       const SizedBox(width: 8),
     ],
