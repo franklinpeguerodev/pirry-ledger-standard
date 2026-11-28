@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'standard_menu_icon.dart';
+
 class StandardShell extends StatelessWidget {
   const StandardShell({required this.shell, super.key});
 
@@ -47,11 +49,24 @@ class StandardShell extends StatelessWidget {
         ),
         selectedIndex: shell.currentIndex,
         onDestinationSelected: shell.goBranch,
+        animationDuration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
+        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
         destinations: [
           for (final item in destinations)
             NavigationDestination(
-              icon: Icon(item.icon),
-              selectedIcon: Icon(item.selected),
+              icon: StandardMenuIcon(
+                icon: item.icon,
+                detail: item.detail,
+                foregroundColor: colors.onSurface,
+              ),
+              selectedIcon: StandardMenuIcon(
+                icon: item.selected,
+                detail: item.detail,
+                selected: true,
+                foregroundColor: colors.onSurface,
+              ),
               label: item.label,
             ),
         ],
