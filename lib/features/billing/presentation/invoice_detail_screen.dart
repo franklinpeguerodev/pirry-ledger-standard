@@ -2,6 +2,7 @@ import 'package:pirry_ledger_core/ui/pirry_theme.dart';
 import 'package:pirry_ledger_standard/shared/widgets/standard_brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../providers.dart';
 import '../data/billing_models.dart';
@@ -139,6 +140,15 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                 ),
               const SizedBox(height: 16),
               Text('Pagos', style: theme.textTheme.titleMedium),
+              if (invoice.isDelivery && invoice.state == 'NotDelivered')
+                FilledButton.icon(
+                  icon: const Icon(Icons.payments_outlined),
+                  label: const Text('Recuperar cobro'),
+                  onPressed: () async {
+                    await context.push('/recover-invoice/${invoice.id}');
+                    if (mounted) setState(() => _invoice = _load());
+                  },
+                ),
               if (invoice.payments.isEmpty)
                 const ListTile(title: Text('Sin pagos registrados.')),
               for (final payment in invoice.payments)

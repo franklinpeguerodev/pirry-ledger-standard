@@ -52,10 +52,7 @@ class BillingRepository {
   }) async {
     final data = await _client.post(
       '/api/billing/invoices',
-      body: {
-        'isDelivery': isDelivery,
-        'items': items,
-      },
+      body: {'isDelivery': isDelivery, 'items': items},
     );
     return Invoice.fromJson(data as Map<String, dynamic>);
   }
@@ -103,6 +100,18 @@ class BillingRepository {
 
   Future<Invoice> markNotDelivered(String id) async {
     final data = await _client.post('/api/billing/invoices/$id/not-delivered');
+    return Invoice.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<Invoice> recover(String id, String method, double amount) async {
+    final data = await _client.post(
+      '/api/billing/invoices/$id/recover',
+      body: {
+        'payments': [
+          {'method': method, 'amount': amount},
+        ],
+      },
+    );
     return Invoice.fromJson(data as Map<String, dynamic>);
   }
 

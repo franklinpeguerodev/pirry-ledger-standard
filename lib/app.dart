@@ -42,6 +42,13 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(
+        path: '/recover-invoice/:id',
+        builder: (_, state) => CollectPaymentScreen(
+          id: state.pathParameters['id']!,
+          recovery: true,
+        ),
+      ),
+      GoRoute(
         path: '/business-day',
         builder: (_, _) => const BusinessDayScreen(),
       ),
