@@ -21,6 +21,16 @@ class Client extends Fake implements ApiClient {
   int dayReads = 0;
   @override
   Future<dynamic> get(String path) async {
+    if (path == '/api/billing/products') {
+      return [
+        {
+          'id': 'producto',
+          'name': 'Hamburguesa',
+          'price': 125,
+          'isActive': true,
+        },
+      ];
+    }
     if (path.endsWith('/business-days/current')) {
       dayReads++;
       return null;
@@ -33,6 +43,8 @@ void main() {
   testWidgets(
     'La barra deja cuenta y avisos y permite navegar entre deudas y jornada',
     (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1280));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       final client = Client();
       final container = ProviderContainer(
         overrides: [
@@ -52,6 +64,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byTooltip('Mis avisos'), findsOneWidget);
       expect(find.byTooltip('Mi cuenta'), findsOneWidget);
+      expect(find.text('Facturas'), findsOneWidget);
+      expect(find.text('Historial'), findsNothing);
+      expect(
+        tester
+            .widget<MaterialApp>(find.byType(MaterialApp))
+            .debugShowCheckedModeBanner,
+        isFalse,
+      );
       expect(find.byTooltip('Deudas de mi sucursal'), findsNothing);
       expect(find.byTooltip('Jornada de mi sucursal'), findsNothing);
       await tester.tap(find.text('Jornada'));
@@ -74,9 +94,64 @@ void main() {
       await tester.tap(find.byTooltip('Mi cuenta'));
       await tester.pumpAndSettle();
       expect(find.text('Cambiar contraseña'), findsOneWidget);
-      router.pop();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Estándar'), findsOneWidget);
+      await tester.tap(find.text('Cerrar sesión'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Si tienes un borrador de factura, se descartará.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Volver'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cerrar'));
       await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.path, '/debts');
+      await tester.tap(find.byTooltip('Mis avisos'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(router.routeInformationProvider.value.uri.path, '/debts');
+      await tester.tap(find.byTooltip('Cerrar'));
+      await tester.pumpAndSettle();
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      await tester.tap(find.text('Facturas'));
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, '/invoices');
+      await tester.tap(find.text('Facturar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Agregar Hamburguesa'));
+      await tester.pumpAndSettle();
+      final draftLabel = tester
+          .widget<Text>(find.textContaining('Emitir factura ·'))
+          .data;
+      for (final tooltip in ['Mi cuenta', 'Mis avisos']) {
+        await tester.tap(find.byTooltip(tooltip));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          tooltip == 'Mi cuenta'
+              ? find.text('Cerrar')
+              : find.byTooltip('Cerrar'),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(draftLabel!), findsOneWidget);
+      }
+      await tester.binding.setSurfaceSize(const Size(800, 1280));
+      tester.binding.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<NavigationBar>(find.byType(NavigationBar))
+            .animationDuration,
+        Duration.zero,
+      );
+      expect(find.text(draftLabel!), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

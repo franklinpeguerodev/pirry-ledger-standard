@@ -1,3 +1,5 @@
+import 'shared/widgets/standard_shell.dart';
+
 import 'package:flutter/material.dart';
 
 import 'shared/widgets/standard_theme.dart';
@@ -69,44 +71,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ProductsScreen(),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => Scaffold(
-          body: shell,
-          bottomNavigationBar: NavigationBar(
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            indicatorColor: Theme.of(context).colorScheme.primaryContainer,
-            surfaceTintColor: Colors.transparent,
-            labelTextStyle: WidgetStatePropertyAll(
-              TextStyle(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontSize: 12,
-              ),
-            ),
-            selectedIndex: shell.currentIndex,
-            onDestinationSelected: (index) => shell.goBranch(index),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.point_of_sale_outlined),
-                selectedIcon: Icon(Icons.point_of_sale_rounded),
-                label: 'Facturar',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.history_rounded),
-                selectedIcon: Icon(Icons.history_rounded),
-                label: 'Historial',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.request_quote_outlined),
-                selectedIcon: Icon(Icons.request_quote),
-                label: 'Deudas',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.store_outlined),
-                selectedIcon: Icon(Icons.store),
-                label: 'Jornada',
-              ),
-            ],
-          ),
-        ),
+        builder: (context, state, shell) => StandardShell(shell: shell),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -187,6 +152,7 @@ class PirryLedgerStandardApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
       title: 'Pirry Ledger Standard',
       theme: standardTheme(),
       routerConfig: router,

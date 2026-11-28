@@ -29,8 +29,33 @@ y 1280 × 800. La comprobación táctil en tablet y los flujos contra el servido
 real quedan pendientes de Franklin.
 
 La barra superior utiliza la marca y la paleta oscura de Admin, con acceso a
-notificaciones y Mi cuenta. La navegación inferior reúne Facturar, Historial,
-Deudas y Jornada. Al cerrar Mi cuenta se regresa a la pantalla anterior.
+notificaciones y Mi cuenta. La navegación inferior reúne Facturar, Facturas,
+Deudas y Jornada. Desde 840 píxeles lógicos se muestra una barra lateral.
+Los iconos y las transiciones siguen el estilo de Admin y respetan movimiento
+reducido. Facturas abre la lista de facturas emitidas.
+
+Avisos y Mi cuenta se abren en diálogos sobre la pantalla actual. Mi cuenta
+muestra nombre, correo y rol, y permite cambiar contraseña, consultar Mis
+solicitudes y cerrar sesión con la confirmación del borrador. Cerrar cualquiera
+de los dos diálogos permite continuar facturando con las cantidades elegidas.
+Android utiliza el mismo icono normal, adaptativo y monocromático de Admin.
+La cinta DEBUG está desactivada.
+
+Codex verificó esta adaptación el 28 de noviembre de 2026. Ejecutó
+`flutter analyze --no-pub` sin incidencias, `flutter test --no-pub` con 34 pruebas
+aprobadas y `flutter build apk --debug --no-pub` con compilación correcta.
+La prueba de navegación falló contra la barra anterior al buscar Facturas y
+pasó después del cambio. Cubre 800 × 1280 y 1280 × 800, conservación del borrador,
+movimiento reducido y cancelación del cierre de sesión. Las pruebas existentes
+de Avisos comprueban lectura confirmada y conservación del estado ante rechazo.
+Quedan pendientes la comparación visual y táctil con Admin en tablet y la
+comprobación del icono en el lanzador de Android.
+
+Codex instaló y ejecutó Standard en el Samsung SM G998U con
+`flutter run -d R5CR70ZNBCK --debug --no-pub --dart-define=API_BASE_URL=https://pirry-ledger-1.onrender.com`.
+La aplicación inició y hot reload respondió correctamente. El APK compilado
+sin `API_BASE_URL` sirve como comprobación de compilación; ejecutar la app
+requiere pasar esa URL, porque `Env.validate()` la exige al iniciar.
 
 ## Avisos propios
 
