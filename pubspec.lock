@@ -364,8 +364,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "478d15e9eccc0581abbc270db55333fe03603d12"
-      resolved-ref: "478d15e9eccc0581abbc270db55333fe03603d12"
+      ref: "0ba1b69857bc7f5506d007f1432de85172007e21"
+      resolved-ref: "0ba1b69857bc7f5506d007f1432de85172007e21"
       url: "https://github.com/franklinpeguerodev/pirry-ledger-core.git"
     source: git
     version: "1.1.0"

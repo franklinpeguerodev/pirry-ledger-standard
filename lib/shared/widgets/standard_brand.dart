@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pirry_ledger_core/ui/pirry_theme.dart';
+import 'standard_theme.dart';
 
 class StandardBrand extends StatelessWidget {
   const StandardBrand({super.key});
@@ -10,8 +10,8 @@ class StandardBrand extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       const CircleAvatar(
-        backgroundColor: pirryYellow,
-        foregroundColor: pirryBlack,
+        backgroundColor: standardRed,
+        foregroundColor: Colors.white,
         child: Icon(Icons.lunch_dining_rounded),
       ),
       const SizedBox(width: 10),
@@ -20,7 +20,7 @@ class StandardBrand extends StatelessWidget {
           'Pirry-Ledger',
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(color: pirryRed),
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
         ),
       ),
     ],

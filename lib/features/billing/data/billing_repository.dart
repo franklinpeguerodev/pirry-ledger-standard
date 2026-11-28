@@ -55,7 +55,6 @@ class BillingRepository {
       body: {
         'isDelivery': isDelivery,
         'items': items,
-        'branchId': '00000000-0000-0000-0000-000000000000',
       },
     );
     return Invoice.fromJson(data as Map<String, dynamic>);

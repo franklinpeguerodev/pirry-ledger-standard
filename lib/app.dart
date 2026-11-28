@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:pirry_ledger_core/ui/pirry_theme.dart';
+
+import 'shared/widgets/standard_theme.dart';
+import 'features/business_days/presentation/business_day_screen.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -38,6 +41,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/business-day',
+        builder: (_, _) => const BusinessDayScreen(),
+      ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/home', redirect: (_, _) => '/issue-invoice'),
       GoRoute(
@@ -49,7 +56,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           body: shell,
           bottomNavigationBar: NavigationBar(
             backgroundColor: const Color(0xFF191716),
-            indicatorColor: const Color(0xFFFFC928),
+            indicatorColor: Theme.of(context).colorScheme.primaryContainer,
             labelTextStyle: const WidgetStatePropertyAll(
               TextStyle(color: Colors.white),
             ),
@@ -153,7 +160,7 @@ class PirryLedgerStandardApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: 'Pirry Ledger Standard',
-      theme: pirryTheme(),
+      theme: standardTheme(),
       routerConfig: router,
     );
   }

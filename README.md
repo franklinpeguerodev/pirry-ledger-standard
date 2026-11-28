@@ -1,5 +1,30 @@
 # standard
 
+## Ayuda de acceso
+
+Desde «¿No puedes entrar?» se puede solicitar recuperación, reenviar la
+activación o ingresar un código existente. La recuperación guía desde el correo
+hasta la nueva contraseña y permite volver al login conservando el correo.
+Los errores conservan los campos para corregirlos. Mientras se envía una
+solicitud, se bloquean nuevos envíos y el regreso al paso anterior.
+
+## Jornada en caja
+
+La cabecera de caja permite consultar la jornada de la sucursal de la sesión.
+La primera factura abre la jornada. Cuando el servidor exige cierre o reapertura,
+la app ofrece consultar la jornada y conserva el pedido para volver a emitirlo.
+La reapertura requiere confirmación. Un cierre bloqueado identifica las facturas
+y sus emisores. Un cierre exitoso muestra el resumen guardado por el servidor.
+
+Para revisar el flujo, preparar un pedido e intentar emitir con una jornada que
+requiera cierre o reapertura. Entrar a Jornada, resolver la operación y volver a
+caja. Comprobar los productos y cantidades antes de emitir. Con dos cajeros de
+la misma sucursal, comprobar que las facturas inconclusas del compañero bloquean
+el cierre e identifican al emisor.
+
+El tema oscuro toma como referencia Admin. La revisión visual en tablet y la
+verificación contra el backend requieren ejecución en dispositivo.
+
 ## Fotos del catalogo
 
 Los productos pueden tener una foto. La app no las pide una por una: al abrir

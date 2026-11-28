@@ -163,6 +163,30 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
       await context.push('/collect-payment/${invoice.id}');
     } catch (e) {
       if (!mounted) return;
+      if (e is ApiException &&
+          (e.code == 'ClosingRequired' || e.code == 'ReopenRequired')) {
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Revisar jornada'),
+            content: Text('${e.message}\nEl pedido se conserva en caja.'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Volver al pedido'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  context.push('/business-day');
+                },
+                child: const Text('Ver jornada'),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e is ApiException ? e.message : 'Error.')),
       );
@@ -330,7 +354,14 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const StandardBrand(),
-        actions: const [ProfileAction()],
+        actions: [
+          IconButton(
+            tooltip: 'Jornada de mi sucursal',
+            onPressed: () => context.push('/business-day'),
+            icon: const Icon(Icons.store_outlined),
+          ),
+          const ProfileAction(),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
