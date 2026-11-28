@@ -57,6 +57,29 @@ La aplicación inició y hot reload respondió correctamente. El APK compilado
 sin `API_BASE_URL` sirve como comprobación de compilación; ejecutar la app
 requiere pasar esa URL, porque `Env.validate()` la exige al iniciar.
 
+## Mis solicitudes y cambio de contraseña
+
+Desde Mi cuenta, ambas acciones se abren en un diálogo sobre la pantalla
+actual. Al cerrar, se puede continuar con el borrador de factura. Mis
+solicitudes también abre el diálogo desde los avisos de anulación en Facturas.
+La lista muestra el estado y el motivo de rechazo, y se actualiza al deslizar
+hacia abajo (RF-GP-01, RF-GP-02).
+
+En Cambiar contraseña, el formulario se puede desplazar con el teclado
+abierto. Si el servidor rechaza el cambio, el diálogo muestra el mensaje y
+permite corregir los campos. Tras la confirmación, se cierra y muestra
+«Contraseña actualizada» (RF-CA-22).
+
+Codex ejecutó `flutter analyze --no-pub` sin incidencias y
+`flutter test --no-pub` con 35 pruebas aprobadas el 28 de noviembre de 2026.
+La prueba nueva falló primero al buscar el diálogo de Mis solicitudes. Tras
+el cambio comprobó el gesto de actualización a 800 × 1280, el formulario con
+teclado simulado a 1280 × 800, el rechazo sin cambio de contraseña en el
+servidor simulado, la confirmación y el regreso al borrador. Codex también
+compiló, instaló y abrió esta versión en el Samsung SM G998U con
+`flutter run -d R5CR70ZNBCK --debug --no-pub --dart-define=API_BASE_URL=https://pirry-ledger-1.onrender.com`.
+Queda pendiente verificar el flujo en una tablet física contra el servidor real.
+
 ## Avisos propios
 
 La campana abre la bandeja y muestra cuántos avisos quedan sin leer. Consultar

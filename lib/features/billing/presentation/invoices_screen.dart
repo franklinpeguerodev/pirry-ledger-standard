@@ -9,6 +9,7 @@ import 'package:pirry_ledger_standard/features/billing/data/billing_models.dart'
 import 'package:pirry_ledger_standard/providers.dart';
 
 import 'cancellation_status.dart';
+import 'permissions_screen.dart';
 
 class InvoicesScreen extends ConsumerStatefulWidget {
   const InvoicesScreen({super.key});
@@ -90,7 +91,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                   (e.statusCode == 403 || e.statusCode == 409)
               ? SnackBarAction(
                   label: 'Mis solicitudes',
-                  onPressed: () => context.push('/permissions'),
+                  onPressed: () => PermissionsScreen.show(context),
                 )
               : null,
         ),
