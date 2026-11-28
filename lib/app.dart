@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'shared/widgets/standard_theme.dart';
 import 'features/business_days/presentation/business_day_screen.dart';
+import 'features/notifications/presentation/notifications_screen.dart';
+
 import 'features/debts/presentation/debts_screen.dart';
 import 'features/debts/presentation/debt_detail_screen.dart';
 
@@ -55,6 +57,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           id: state.pathParameters['id']!,
           recovery: true,
         ),
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (_, _) => const NotificationsScreen(),
       ),
       GoRoute(
         path: '/business-day',

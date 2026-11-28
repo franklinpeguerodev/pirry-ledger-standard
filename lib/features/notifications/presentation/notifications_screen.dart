@@ -1,0 +1,160 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pirry_ledger_core/core/http/api_exception.dart';
+
+import '../notification_providers.dart';
+
+class NotificationAction extends ConsumerWidget {
+  const NotificationAction({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count =
+        ref
+            .watch(inboxProvider)
+            .asData
+            ?.value
+            .where((notice) => !notice.isRead)
+            .length ??
+        0;
+    return IconButton(
+      tooltip: 'Mis avisos',
+      icon: Badge(
+        isLabelVisible: count > 0,
+        label: Text('$count'),
+        child: const Icon(Icons.notifications_outlined),
+      ),
+      onPressed: () async {
+        ref.invalidate(inboxProvider);
+        await context.push('/notifications');
+      },
+    );
+  }
+}
+
+class NotificationsScreen extends ConsumerStatefulWidget {
+  const NotificationsScreen({super.key});
+  @override
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  bool _saving = false;
+  String? _error;
+
+  Future<void> _read(String? id) async {
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final repository = ref.read(notificationsRepositoryProvider);
+      if (id == null) {
+        await repository.markAllRead();
+      } else {
+        await repository.markRead(id);
+      }
+      ref.invalidate(inboxProvider);
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => _error = error is ApiException
+              ? error.message
+              : 'No se pudo marcar el aviso. Intenta de nuevo.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final inbox = ref.watch(inboxProvider);
+    final unread = inbox.asData?.value.any((notice) => !notice.isRead) ?? false;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Mis avisos'),
+        actions: [
+          IconButton(
+            tooltip: 'Actualizar avisos',
+            onPressed: _saving ? null : () => ref.invalidate(inboxProvider),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextButton.icon(
+            onPressed: !unread || _saving ? null : () => _read(null),
+            icon: const Icon(Icons.done_all),
+            label: Text(_saving ? 'Guardando…' : 'Marcar todos como leídos'),
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Semantics(liveRegion: true, child: Text(_error!)),
+            ),
+          Expanded(
+            child: inbox.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => Center(
+                child: TextButton(
+                  onPressed: () => ref.invalidate(inboxProvider),
+                  child: Text(
+                    error is ApiException
+                        ? error.message
+                        : 'No se pudieron cargar los avisos. Reintentar',
+                  ),
+                ),
+              ),
+              data: (notices) {
+                if (notices.isEmpty) {
+                  return const Center(child: Text('Sin avisos.'));
+                }
+                return ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: notices.length,
+                  itemBuilder: (context, index) {
+                    final notice = notices[index];
+                    final date = notice.createdAtUtc.toUtc().subtract(
+                      const Duration(hours: 4),
+                    );
+                    return Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              notice.subject,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            Text(notice.isRead ? 'Leído' : 'Sin leer'),
+                            const SizedBox(height: 8),
+                            Text(notice.body),
+                            Text('${date.toString().substring(0, 16)} (RD)'),
+                            if (!notice.isRead)
+                              TextButton(
+                                onPressed: _saving
+                                    ? null
+                                    : () => _read(notice.id),
+                                child: const Text('Marcar como leído'),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
