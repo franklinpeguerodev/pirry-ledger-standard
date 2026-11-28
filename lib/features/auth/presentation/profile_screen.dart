@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pirry_ledger_core/features/auth/presentation/auth_controller.dart';
-import 'package:pirry_ledger_core/ui/pirry_theme.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -55,10 +54,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: 12),
           Card(
             child: ListTile(
-              leading: const CircleAvatar(
-                backgroundColor: pirryYellow,
-                foregroundColor: pirryBlack,
-                child: Icon(Icons.person_rounded),
+              leading: CircleAvatar(
+                backgroundColor: theme.colorScheme.secondaryContainer,
+                foregroundColor: theme.colorScheme.onSecondaryContainer,
+                child: const Icon(Icons.person_rounded),
               ),
               title: Text(auth.name ?? 'Mi cuenta'),
               subtitle: auth.email == null ? null : Text(auth.email!),

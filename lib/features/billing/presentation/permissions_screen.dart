@@ -25,7 +25,9 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
         .toList();
   }
 
-  void _refresh() => setState(() => _requests = _load());
+  void _refresh() => setState(() {
+    _requests = _load();
+  });
 
   Future<void> _requestSummary() async {
     setState(() => _requesting = true);

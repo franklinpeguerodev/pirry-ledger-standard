@@ -1,7 +1,6 @@
 import 'package:pirry_ledger_standard/shared/widgets/standard_brand.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
-import 'package:pirry_ledger_core/ui/pirry_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:pirry_ledger_core/core/http/api_exception.dart';
@@ -158,7 +157,7 @@ class _CollectPaymentScreenState extends ConsumerState<CollectPaymentScreen> {
                   ),
                 const SizedBox(height: 12),
                 Card(
-                  color: pirryBlack,
+                  color: theme.colorScheme.surfaceContainerLow,
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
@@ -176,7 +175,7 @@ class _CollectPaymentScreenState extends ConsumerState<CollectPaymentScreen> {
                         Text(
                           _money(amount),
                           style: theme.textTheme.headlineMedium?.copyWith(
-                            color: pirryYellow,
+                            color: theme.colorScheme.onSurface,
                           ),
                         ),
                       ],
@@ -202,7 +201,7 @@ class _CollectPaymentScreenState extends ConsumerState<CollectPaymentScreen> {
                         avatar: Icon(icon),
                         label: Text(label),
                         selected: _method == value,
-                        selectedColor: pirryYellow,
+                        selectedColor: theme.colorScheme.primaryContainer,
                         onSelected: _submitting
                             ? null
                             : (_) => setState(() => _method = value),

@@ -43,7 +43,10 @@ ThemeData standardTheme() {
     appBarTheme: AppBarTheme(
       backgroundColor: scheme.surface,
       foregroundColor: scheme.onSurface,
-      scrolledUnderElevation: 0,
+      elevation: 1,
+      scrolledUnderElevation: 1,
+      shadowColor: scheme.shadow.withValues(alpha: .14),
+      surfaceTintColor: Colors.transparent,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

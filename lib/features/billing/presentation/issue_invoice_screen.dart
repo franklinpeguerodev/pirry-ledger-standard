@@ -1,7 +1,6 @@
 import 'package:pirry_ledger_standard/shared/widgets/standard_brand.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
-import 'package:pirry_ledger_core/ui/pirry_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:pirry_ledger_core/core/http/api_exception.dart';
@@ -354,19 +353,7 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const StandardBrand(),
-        actions: [
-          IconButton(
-            tooltip: 'Deudas de mi sucursal',
-            onPressed: () => context.push('/debts'),
-            icon: const Icon(Icons.request_quote_outlined),
-          ),
-          IconButton(
-            tooltip: 'Jornada de mi sucursal',
-            onPressed: () => context.push('/business-day'),
-            icon: const Icon(Icons.store_outlined),
-          ),
-          const ProfileAction(),
-        ],
+        actions: const [ProfileAction()],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -495,7 +482,7 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(
-          color: quantity > 0 ? pirryYellow : colors.outlineVariant,
+          color: quantity > 0 ? colors.primary : colors.outlineVariant,
           width: quantity > 0 ? 2 : 1,
         ),
       ),
@@ -509,7 +496,7 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
             SizedBox(
               height: 112,
               child: ColoredBox(
-                color: const Color(0xFFFFEDB9),
+                color: colors.surfaceContainerHigh,
                 child: product.imageKey?.isNotEmpty == true
                     ? SizedBox.expand(
                         child: ProductImageThumbnail(

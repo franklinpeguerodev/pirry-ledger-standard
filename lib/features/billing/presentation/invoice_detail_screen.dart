@@ -1,4 +1,3 @@
-import 'package:pirry_ledger_core/ui/pirry_theme.dart';
 import 'package:pirry_ledger_standard/shared/widgets/standard_brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,7 +50,9 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             icon: const Icon(Icons.refresh),
             onPressed: () {
               ref.invalidate(cancellationRequestsProvider);
-              setState(() => _invoice = _load());
+              setState(() {
+                _invoice = _load();
+              });
             },
           ),
         ],
@@ -71,7 +72,9 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                   children: [
                     Text(snapshot.error.toString()),
                     FilledButton(
-                      onPressed: () => setState(() => _invoice = _load()),
+                      onPressed: () => setState(() {
+                        _invoice = _load();
+                      }),
                       child: const Text('Reintentar'),
                     ),
                   ],
@@ -87,11 +90,13 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
               Text('Detalle de factura', style: theme.textTheme.headlineSmall),
               CancellationStatus(
                 invoiceId: invoice.id,
-                onReturn: () => setState(() => _invoice = _load()),
+                onReturn: () => setState(() {
+                  _invoice = _load();
+                }),
               ),
               const SizedBox(height: 12),
               Card(
-                color: pirryBlack,
+                color: theme.colorScheme.surfaceContainerLow,
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
@@ -109,7 +114,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                       Text(
                         _money(invoice.total),
                         style: theme.textTheme.headlineMedium?.copyWith(
-                          color: pirryYellow,
+                          color: theme.colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -163,7 +168,11 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                   label: const Text('Recuperar cobro'),
                   onPressed: () async {
                     await context.push('/recover-invoice/${invoice.id}');
-                    if (mounted) setState(() => _invoice = _load());
+                    if (mounted) {
+                      setState(() {
+                        _invoice = _load();
+                      });
+                    }
                   },
                 ),
               if (invoice.payments.isEmpty)
