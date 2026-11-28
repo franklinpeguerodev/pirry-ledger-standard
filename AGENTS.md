@@ -16,8 +16,15 @@ Standard is the Android app staff use on tablets to issue invoices, collect paym
 - Follow the catalog photo contract in `README.md` and ADR 015. Use the server revision as the sync cursor, download signed URLs without the session token and validate the local copy against the server's SHA-256. Staff must still be able to sell when photos are unavailable.
 - Use English production identifiers and Spanish test names, comments, user-visible messages and course deliverables. Verify layout and touch changes on the relevant tablet size and orientation.
 
+## Branch and pull request workflow
+
+- `develop` is the integration branch for tested changes. Never commit directly to `develop`.
+- For each feature, fix or other change, create a fresh, dedicated branch from the current tip of `develop`. Make all commits for that change on its branch.
+- Complete and test the change on its branch, then open a pull request from that branch into `develop`. Every change enters `develop` through this route. Start the next change on its own branch from `develop`.
+- `main` is production. Never commit directly to `main`. Release only through a pull request from `develop` into `main`.
+
 ## Verification and delivery
 
 - Use Standard's Flutter analyzer configuration and the tests relevant to the change. For new behavior, demonstrate that the test fails for the expected reason before it passes. For rejected operations, check both the error and the resulting data. Record the command, who ran it, the result and any pending device verification.
-- Confirm the base branch before branching. Follow the project's English branch and commit conventions, include the applicable requirement ID and propose the commit to Franklin. Pushes and PRs require authorization for Standard.
+- Follow the project's English branch and commit conventions, include the applicable requirement ID and propose the commit to Franklin. Pushes and PRs require authorization for Standard.
 - Ship the required course evidence with the change. Coordinate documentation that lives in another repository and obtain approval before writing an ADR. Use the four Spanish PR headings in order: `Qué cambia`, `Por qué`, `Cómo probarlo`, `Qué NO incluye`.
