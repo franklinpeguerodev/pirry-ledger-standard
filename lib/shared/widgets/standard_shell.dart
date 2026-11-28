@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+class StandardShell extends StatelessWidget {
+  const StandardShell({required this.shell, super.key});
+
+  final StatefulNavigationShell shell;
+
+  static const destinations = [
+    (
+      label: 'Facturar',
+      icon: Icons.point_of_sale_outlined,
+      selected: Icons.point_of_sale_rounded,
+      detail: Icons.lunch_dining_rounded,
+    ),
+    (
+      label: 'Facturas',
+      icon: Icons.description_outlined,
+      selected: Icons.description_rounded,
+      detail: Icons.payments_rounded,
+    ),
+    (
+      label: 'Deudas',
+      icon: Icons.account_balance_wallet_outlined,
+      selected: Icons.account_balance_wallet_rounded,
+      detail: Icons.payments_rounded,
+    ),
+    (
+      label: 'Jornada',
+      icon: Icons.event_outlined,
+      selected: Icons.event_rounded,
+      detail: Icons.lock_clock_rounded,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: colors.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: colors.primaryContainer,
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(color: colors.onSurface, fontSize: 12),
+        ),
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: shell.goBranch,
+        destinations: [
+          for (final item in destinations)
+            NavigationDestination(
+              icon: Icon(item.icon),
+              selectedIcon: Icon(item.selected),
+              label: item.label,
+            ),
+        ],
+      ),
+    );
+  }
+}
