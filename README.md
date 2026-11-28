@@ -1,5 +1,13 @@
 # standard
 
+## Deudas de la sucursal
+
+Desde el icono de deudas en caja se consultan las pendientes y saldadas de la
+sucursal de la sesión, incluidas las de otros emisores. El detalle muestra
+deudor, factura, total, saldo y transferencia pendiente. El botón Actualizar
+consulta de nuevo el servidor. La verificación con dos cajeros de una misma
+sucursal queda a cargo de Franklin al revisar el PR.
+
 ## Ayuda de acceso
 
 Desde «¿No puedes entrar?» se puede solicitar recuperación, reenviar la
