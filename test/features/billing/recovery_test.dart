@@ -6,6 +6,8 @@ import 'package:pirry_ledger_core/core/http/api_exception.dart';
 import 'package:pirry_ledger_standard/features/billing/data/billing_repository.dart';
 import 'package:pirry_ledger_standard/features/billing/presentation/collect_payment_screen.dart';
 import 'package:pirry_ledger_standard/providers.dart';
+import 'package:pirry_ledger_core/features/auth/presentation/auth_controller.dart';
+import 'package:pirry_ledger_standard/features/billing/presentation/invoices_screen.dart';
 
 class Client extends Fake implements ApiClient {
   String? path;
@@ -22,7 +24,12 @@ class Client extends Fake implements ApiClient {
     'balance': 500,
   };
   @override
-  Future<dynamic> get(String path) async => invoice;
+  Future<dynamic> get(String path) async {
+    if (path == '/api/billing/invoices') return [invoice];
+    if (path == '/api/permissions/requests/mine') return [];
+    return invoice;
+  }
+
   @override
   Future<dynamic> post(String path, {Map<String, dynamic>? body}) async {
     this.path = path;
@@ -33,6 +40,21 @@ class Client extends Fake implements ApiClient {
 }
 
 void main() {
+  testWidgets('El menú conserva recuperar cobro tras integrar anulaciones', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [apiClientProvider.overrideWithValue(Client())],
+        child: const MaterialApp(home: InvoicesScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Acciones de la factura'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recuperar cobro'), findsOneWidget);
+    expect(find.text('Anular'), findsNothing);
+  });
   test(
     'La recuperación usa su ruta exclusiva y conserva la fecha del servidor',
     () async {
