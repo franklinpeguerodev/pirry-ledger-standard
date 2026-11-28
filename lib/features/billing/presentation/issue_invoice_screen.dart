@@ -1,3 +1,4 @@
+import 'package:pirry_ledger_standard/shared/widgets/refreshable_content.dart';
 import 'package:pirry_ledger_standard/shared/widgets/standard_brand.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
@@ -355,18 +356,25 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
         title: const StandardBrand(),
         actions: const [ProfileAction()],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-          ? Center(
-              child: TextButton(
-                onPressed: _load,
-                child: Text('$_error · Reintentar'),
-              ),
-            )
-          : _products.isEmpty
-          ? const Center(child: Text('No hay productos disponibles.'))
-          : _buildCatalog(),
+      body: RefreshableContent(
+        onRefresh: () async {
+          if (!_submitting) {
+            await _load();
+            await _syncImages();
+          }
+        },
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null
+            ? Center(
+                child: Text(
+                  '$_error · Desliza hacia abajo para consultar de nuevo.',
+                ),
+              )
+            : _products.isEmpty
+            ? const Center(child: Text('No hay productos disponibles.'))
+            : _buildCatalog(),
+      ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.all(12),
         child: FilledButton.icon(

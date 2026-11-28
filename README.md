@@ -1,5 +1,33 @@
 # standard
 
+## Actualización de datos
+
+Deslizar hacia abajo vuelve a consultar Historial, detalle de factura, Jornada,
+Deudas, detalle de deuda, Mis solicitudes, Avisos, Productos y el catálogo de
+Facturar. El gesto funciona con listas cortas y vacías y permite recuperar una
+consulta fallida. Facturar conserva las cantidades y la opción de delivery.
+Cobrar también permite recuperar la consulta de la factura con el gesto.
+
+Después de la confirmación del servidor, emitir, cobrar, recuperar un cobro,
+editar productos, anular, marcar como no entregada, dejar a deuda y abonar
+actualizan las vistas relacionadas de Historial, detalle, Jornada y Deudas.
+Cerrar o reabrir Jornada también avisa a esas vistas. Marcar avisos como leídos
+actualiza la campana y la bandeja.
+
+Para verificarlo, abrir Jornada antes de emitir la primera factura y regresar
+después de emitir. Debe aparecer abierta. Registrar una deuda o un abono y
+consultar Deudas e Historial para comprobar el saldo y el estado confirmado.
+Deslizar con una lista vacía y después de un error de conexión.
+Los cambios realizados desde Admin u otra tablet se consultan con el gesto.
+
+Verificación ejecutada por Codex con `flutter analyze --no-pub` y
+`flutter test --no-pub` el 27 de noviembre de 2026, con 34 pruebas aprobadas.
+La prueba de Jornada falló antes de conectar la actualización automática.
+Las pruebas cubren actualización de Jornada tras la señal
+de una operación confirmada y el gesto en listas cortas y vacías a 800 × 1280
+y 1280 × 800. La comprobación táctil en tablet y los flujos contra el servidor
+real quedan pendientes de Franklin.
+
 La barra superior utiliza la marca y la paleta oscura de Admin, con acceso a
 notificaciones y Mi cuenta. La navegación inferior reúne Facturar, Historial,
 Deudas y Jornada. Al cerrar Mi cuenta se regresa a la pantalla anterior.
@@ -8,7 +36,7 @@ Deudas y Jornada. Al cerrar Mi cuenta se regresa a la pantalla anterior.
 
 La campana abre la bandeja y muestra cuántos avisos quedan sin leer. Consultar
 la bandeja conserva su estado. «Marcar como leído» y «Marcar todos como leídos»
-guardan la lectura en el servidor y actualizan el indicador. Actualizar consulta
+guardan la lectura en el servidor y actualizan el indicador. Deslizar consulta
 nuevos avisos. Las fechas se muestran en hora dominicana.
 Franklin debe comprobar la recepción y persistencia con una resolución real
 de permiso o transferencia y después de volver a iniciar sesión.
@@ -31,7 +59,7 @@ se actualizan después de la confirmación del servidor.
 
 Desde Deudas en la navegación inferior se consultan las pendientes y saldadas de la
 sucursal de la sesión, incluidas las de otros emisores. El detalle muestra
-deudor, factura, total, saldo y transferencia pendiente. El botón Actualizar
+deudor, factura, total, saldo y transferencia pendiente. Deslizar hacia abajo
 consulta de nuevo el servidor. La verificación con dos cajeros de una misma
 sucursal queda a cargo de Franklin al revisar el PR.
 
@@ -40,7 +68,7 @@ sucursal queda a cargo de Franklin al revisar el PR.
 El historial y detalle identifican la última solicitud propia de anulación
 por factura, con estado y motivo de rechazo. Desde ese indicador se abren Mis
 solicitudes y al regresar se recargan factura y solicitud. Una solicitud
-pendiente oculta la acción de volver a pedir anulación. Actualizar permite
+pendiente oculta la acción de volver a pedir anulación. Deslizar permite
 consultar una resolución administrativa reciente.
 Franklin debe solicitar anulación, resolverla desde Admin y comprobar en
 Standard que una aprobación muestra la factura anulada y un rechazo conserva
