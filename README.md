@@ -1,5 +1,13 @@
 # standard
 
+## Deudas de la sucursal
+
+Desde el icono de deudas en caja se consultan las pendientes y saldadas de la
+sucursal de la sesión, incluidas las de otros emisores. El detalle muestra
+deudor, factura, total, saldo y transferencia pendiente. El botón Actualizar
+consulta de nuevo el servidor. La verificación con dos cajeros de una misma
+sucursal queda a cargo de Franklin al revisar el PR.
+
 ## Estado de anulación
 
 El historial y detalle identifican la última solicitud propia de anulación
