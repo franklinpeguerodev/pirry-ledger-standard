@@ -1,3 +1,4 @@
+import 'package:pirry_ledger_standard/shared/widgets/refreshable_content.dart';
 import 'package:pirry_ledger_standard/shared/widgets/standard_brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,7 +74,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
           ),
         ),
       );
-      await _load();
+      ref.read(invoiceHistoryRevisionProvider.notifier).state++;
     } catch (e) {
       if (!mounted) return;
       ref.invalidate(cancellationRequestsProvider);
@@ -111,154 +112,150 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
         title: const StandardBrand(),
         actions: const [ProfileAction()],
       ),
-      body: Column(
-        children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _loading || _updating ? null : _load,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Actualizar historial'),
-            ),
-          ),
-          Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : _error != null
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(_error!),
-                        const SizedBox(height: 12),
-                        FilledButton(
-                          onPressed: _load,
-                          child: const Text('Reintentar'),
-                        ),
-                      ],
-                    ),
-                  )
-                : _invoices.isEmpty
-                ? const Center(child: Text('Sin facturas.'))
-                : ListView.builder(
-                    itemCount: invoices.length,
-                    itemBuilder: (ctx, i) {
-                      final inv = invoices[i];
-                      final date = inv.issuedAtUtc.toLocal();
-                      final startsDay =
-                          i == 0 ||
-                          !DateUtils.isSameDay(
-                            date,
-                            invoices[i - 1].issuedAtUtc.toLocal(),
-                          );
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (startsDay)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-                              child: Text(
-                                localizations.formatMediumDate(date),
-                                style: Theme.of(context).textTheme.titleMedium,
+      body: RefreshableContent(
+        onRefresh: _load,
+        child: Column(
+          children: [
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [Text(_error!), const SizedBox(height: 12)],
+                      ),
+                    )
+                  : _invoices.isEmpty
+                  ? const Center(child: Text('Sin facturas.'))
+                  : ListView.builder(
+                      itemCount: invoices.length,
+                      itemBuilder: (ctx, i) {
+                        final inv = invoices[i];
+                        final date = inv.issuedAtUtc.toLocal();
+                        final startsDay =
+                            i == 0 ||
+                            !DateUtils.isSameDay(
+                              date,
+                              invoices[i - 1].issuedAtUtc.toLocal(),
+                            );
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (startsDay)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  16,
+                                  16,
+                                  6,
+                                ),
+                                child: Text(
+                                  localizations.formatMediumDate(date),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium,
+                                ),
                               ),
-                            ),
-                          Card(
-                            child: ListTile(
-                              onTap: () async {
-                                await context.push('/invoices/${inv.id}');
-                                if (mounted) _load();
-                              },
-                              title: Text(
-                                '${inv.state} - \$${inv.total.toStringAsFixed(2)}',
-                              ),
-                              subtitle: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    localizations.formatTimeOfDay(
-                                      TimeOfDay.fromDateTime(date),
+                            Card(
+                              child: ListTile(
+                                onTap: () async {
+                                  await context.push('/invoices/${inv.id}');
+                                  if (mounted) _load();
+                                },
+                                title: Text(
+                                  '${inv.state} - \$${inv.total.toStringAsFixed(2)}',
+                                ),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      localizations.formatTimeOfDay(
+                                        TimeOfDay.fromDateTime(date),
+                                      ),
                                     ),
-                                  ),
-                                  CancellationStatus(
-                                    invoiceId: inv.id,
-                                    onReturn: _load,
-                                  ),
-                                ],
-                              ),
-                              trailing:
-                                  (([
-                                            'Issued',
-                                            'Paid',
-                                            'InDebt',
-                                          ].contains(inv.state) &&
-                                          (inv.state == 'Issued' ||
+                                    CancellationStatus(
+                                      invoiceId: inv.id,
+                                      onReturn: _load,
+                                    ),
+                                  ],
+                                ),
+                                trailing:
+                                    (([
+                                              'Issued',
+                                              'Paid',
+                                              'InDebt',
+                                            ].contains(inv.state) &&
+                                            (inv.state == 'Issued' ||
+                                                cancellations?[inv.id
+                                                            .toLowerCase()]
+                                                        ?.isPending !=
+                                                    true)) ||
+                                        (inv.state == 'NotDelivered' &&
+                                            inv.isDelivery))
+                                    ? PopupMenuButton<String>(
+                                        tooltip: 'Acciones de la factura',
+                                        enabled: !_updating,
+                                        onSelected: (action) {
+                                          if (action == 'cancel' ||
+                                              action == 'not-delivered') {
+                                            _update(
+                                              inv,
+                                              notDelivered:
+                                                  action == 'not-delivered',
+                                            );
+                                          } else {
+                                            context.push('/$action/${inv.id}');
+                                          }
+                                        },
+                                        itemBuilder: (context) => [
+                                          if (inv.state == 'NotDelivered')
+                                            const PopupMenuItem(
+                                              value: 'recover-invoice',
+                                              child: Text('Recuperar cobro'),
+                                            ),
+                                          if (inv.state == 'Issued') ...[
+                                            const PopupMenuItem(
+                                              value: 'collect-payment',
+                                              child: Text('Cobrar'),
+                                            ),
+                                            const PopupMenuItem(
+                                              value: 'leave-as-debt',
+                                              child: Text('Dejar como deuda'),
+                                            ),
+                                            const PopupMenuItem(
+                                              value: 'edit-items',
+                                              child: Text('Editar'),
+                                            ),
+                                            if (inv.isDelivery)
+                                              const PopupMenuItem(
+                                                value: 'not-delivered',
+                                                child: Text(
+                                                  'Marcar como no entregada',
+                                                ),
+                                              ),
+                                          ],
+                                          if (inv.state != 'NotDelivered' &&
                                               cancellations?[inv.id
                                                           .toLowerCase()]
                                                       ?.isPending !=
-                                                  true)) ||
-                                      (inv.state == 'NotDelivered' &&
-                                          inv.isDelivery))
-                                  ? PopupMenuButton<String>(
-                                      tooltip: 'Acciones de la factura',
-                                      enabled: !_updating,
-                                      onSelected: (action) {
-                                        if (action == 'cancel' ||
-                                            action == 'not-delivered') {
-                                          _update(
-                                            inv,
-                                            notDelivered:
-                                                action == 'not-delivered',
-                                          );
-                                        } else {
-                                          context.push('/$action/${inv.id}');
-                                        }
-                                      },
-                                      itemBuilder: (context) => [
-                                        if (inv.state == 'NotDelivered')
-                                          const PopupMenuItem(
-                                            value: 'recover-invoice',
-                                            child: Text('Recuperar cobro'),
-                                          ),
-                                        if (inv.state == 'Issued') ...[
-                                          const PopupMenuItem(
-                                            value: 'collect-payment',
-                                            child: Text('Cobrar'),
-                                          ),
-                                          const PopupMenuItem(
-                                            value: 'leave-as-debt',
-                                            child: Text('Dejar como deuda'),
-                                          ),
-                                          const PopupMenuItem(
-                                            value: 'edit-items',
-                                            child: Text('Editar'),
-                                          ),
-                                          if (inv.isDelivery)
+                                                  true)
                                             const PopupMenuItem(
-                                              value: 'not-delivered',
-                                              child: Text(
-                                                'Marcar como no entregada',
-                                              ),
+                                              value: 'cancel',
+                                              child: Text('Anular'),
                                             ),
                                         ],
-                                        if (inv.state != 'NotDelivered' &&
-                                            cancellations?[inv.id.toLowerCase()]
-                                                    ?.isPending !=
-                                                true)
-                                          const PopupMenuItem(
-                                            value: 'cancel',
-                                            child: Text('Anular'),
-                                          ),
-                                      ],
-                                    )
-                                  : null,
+                                      )
+                                    : null,
+                              ),
                             ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-          ),
-        ],
+                          ],
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

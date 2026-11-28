@@ -45,9 +45,8 @@ class CancellationStatus extends ConsumerWidget {
     final requests = ref.watch(cancellationRequestsProvider);
     return requests.when(
       loading: () => const SizedBox.shrink(),
-      error: (_, _) => TextButton(
-        onPressed: () => ref.invalidate(cancellationRequestsProvider),
-        child: const Text('Reintentar estado de anulación'),
+      error: (_, _) => const Text(
+        'No se pudo consultar la anulación. Desliza hacia abajo para consultar de nuevo.',
       ),
       data: (requests) {
         final request = requests[invoiceId.toLowerCase()];

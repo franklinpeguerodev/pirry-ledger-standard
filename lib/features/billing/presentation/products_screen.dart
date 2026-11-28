@@ -1,3 +1,4 @@
+import 'package:pirry_ledger_standard/shared/widgets/refreshable_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -67,6 +68,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         _loading = false;
       });
     }
+  }
+
+  Future<void> _refreshCatalog() async {
+    _categories = null;
+    await _load();
+    await _syncImages();
   }
 
   Widget _buildFilters(List<ProductCategory> categories) {
@@ -139,11 +146,14 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Productos')),
-      body: Column(
-        children: [
-          if (_categories case final categories?) _buildFilters(categories),
-          Expanded(child: _buildResults()),
-        ],
+      body: RefreshableContent(
+        onRefresh: _refreshCatalog,
+        child: Column(
+          children: [
+            if (_categories case final categories?) _buildFilters(categories),
+            Expanded(child: _buildResults()),
+          ],
+        ),
       ),
     );
   }
@@ -155,11 +165,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         ? Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(_error!),
-                const SizedBox(height: 12),
-                FilledButton(onPressed: _load, child: const Text('Reintentar')),
-              ],
+              children: [Text(_error!), const SizedBox(height: 12)],
             ),
           )
         : _products.isEmpty

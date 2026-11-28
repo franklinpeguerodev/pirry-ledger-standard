@@ -1,3 +1,4 @@
+import 'package:pirry_ledger_standard/shared/widgets/refreshable_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pirry_ledger_core/core/http/api_exception.dart';
@@ -18,9 +19,17 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
   late Future<DebtSummary> _debt = _load();
   Future<DebtSummary> _load() =>
       ref.read(debtsRepositoryProvider).get(widget.id);
-  void _refresh() => setState(() {
-    _debt = _load();
-  });
+  Future<void> _refresh() async {
+    final request = _load();
+    setState(() {
+      _debt = request;
+    });
+    try {
+      await request;
+    } catch (_) {
+      /* El FutureBuilder presenta el error. */
+    }
+  }
 
   Future<void> _pay(DebtSummary debt) async {
     final updated = await showDialog<DebtSummary>(
@@ -36,79 +45,73 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Detalle de deuda'),
-      actions: [
-        IconButton(
-          tooltip: 'Actualizar deuda',
-          onPressed: _refresh,
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    ),
-    body: FutureBuilder<DebtSummary>(
-      future: _debt,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (snapshot.hasError) {
-          final error = snapshot.error;
-          return Center(
-            child: TextButton(
-              onPressed: _refresh,
-              child: Text(
-                error is ApiException
-                    ? error.message
-                    : 'No se pudo cargar la deuda. Reintentar',
-              ),
-            ),
-          );
-        }
-        final debt = snapshot.data!;
-        return ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Text(
-              debt.debtorName,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            Text('Factura ${debt.invoiceId}'),
-            const SizedBox(height: 16),
-            Card(
-              child: ListTile(
-                leading: Icon(
-                  debt.isSettled
-                      ? Icons.check_circle_outline
-                      : Icons.request_quote_outlined,
+  Widget build(BuildContext context) {
+    ref.listen(invoiceHistoryRevisionProvider, (_, _) => _refresh());
+    return Scaffold(
+      appBar: AppBar(title: const Text('Detalle de deuda')),
+      body: RefreshableContent(
+        onRefresh: _refresh,
+        child: FutureBuilder<DebtSummary>(
+          future: _debt,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              final error = snapshot.error;
+              return Center(
+                child: Text(
+                  error is ApiException ? error.message : 'No se pudo cargar la deuda. Desliza hacia abajo para consultar de nuevo.',
                 ),
-                title: Text(debt.statusLabel),
-                subtitle: Text('Total RD\$ ${debt.total.toStringAsFixed(2)}'),
-              ),
-            ),
-            Text(
-              'Saldo RD\$ ${debt.outstandingAmount.toStringAsFixed(2)}',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed:
-                  debt.isSettled ||
-                      debt.hasPendingTransfer ||
-                      debt.outstandingAmount <= 0
-                  ? null
-                  : () => _pay(debt),
-              icon: const Icon(Icons.payments_outlined),
-              label: const Text('Registrar abono'),
-            ),
-            if (debt.hasPendingTransfer)
-              const Text(
-                'La transferencia requiere resolución administrativa antes de registrar otro abono.',
-              ),
-          ],
-        );
-      },
-    ),
-  );
+              );
+            }
+            final debt = snapshot.data!;
+            return ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Text(
+                  debt.debtorName,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                Text('Factura ${debt.invoiceId}'),
+                const SizedBox(height: 16),
+                Card(
+                  child: ListTile(
+                    leading: Icon(
+                      debt.isSettled
+                          ? Icons.check_circle_outline
+                          : Icons.request_quote_outlined,
+                    ),
+                    title: Text(debt.statusLabel),
+                    subtitle: Text(
+                      'Total RD\$ ${debt.total.toStringAsFixed(2)}',
+                    ),
+                  ),
+                ),
+                Text(
+                  'Saldo RD\$ ${debt.outstandingAmount.toStringAsFixed(2)}',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed:
+                      debt.isSettled ||
+                          debt.hasPendingTransfer ||
+                          debt.outstandingAmount <= 0
+                      ? null
+                      : () => _pay(debt),
+                  icon: const Icon(Icons.payments_outlined),
+                  label: const Text('Registrar abono'),
+                ),
+                if (debt.hasPendingTransfer)
+                  const Text(
+                    'La transferencia requiere resolución administrativa antes de registrar otro abono.',
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
 }

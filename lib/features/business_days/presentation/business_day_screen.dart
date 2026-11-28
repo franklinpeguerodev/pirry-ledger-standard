@@ -1,3 +1,4 @@
+import 'package:pirry_ledger_standard/shared/widgets/refreshable_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pirry_ledger_core/core/http/api_exception.dart';
@@ -17,6 +18,7 @@ class BusinessDayScreen extends ConsumerStatefulWidget {
 class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
   BusinessDay? _day;
   bool _loading = true;
+  int _loadVersion = 0;
   bool _saving = false;
   String? _error;
   List<BlockingInvoice> _blockers = const [];
@@ -30,6 +32,7 @@ class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
   String get _branchId => ref.read(authControllerProvider).branchId ?? '';
 
   Future<void> _load() async {
+    final version = ++_loadVersion;
     setState(() {
       _loading = true;
       _error = null;
@@ -44,9 +47,9 @@ class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
       final day = await ref
           .read(businessDaysRepositoryProvider)
           .current(_branchId);
-      if (mounted) setState(() => _day = day);
+      if (mounted && version == _loadVersion) setState(() => _day = day);
     } catch (error) {
-      if (mounted) {
+      if (mounted && version == _loadVersion) {
         setState(
           () => _error = error is ApiException
               ? error.message
@@ -54,7 +57,7 @@ class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && version == _loadVersion) setState(() => _loading = false);
     }
   }
 
@@ -96,6 +99,7 @@ class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
           : await repository.reopen(day.branchId, day.id);
       if (!mounted) return;
       setState(() => _day = updated);
+      ref.read(invoiceHistoryRevisionProvider.notifier).state++;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -127,6 +131,7 @@ class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(invoiceHistoryRevisionProvider, (_, _) => _load());
     final day = _day;
     final labels = {
       'sold': 'Total vendido',
@@ -143,89 +148,89 @@ class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
         title: const StandardBrand(),
         actions: const [ProfileAction()],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    Text(
-                      'Jornada de mi sucursal',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 16),
-                    if (_error != null) ...[
+      body: RefreshableContent(
+        onRefresh: () async {
+          if (!_saving) await _load();
+        },
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
                       Text(
-                        _error!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                        'Jornada de mi sucursal',
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
-                      for (final invoice in _blockers)
-                        ListTile(
-                          leading: const Icon(Icons.receipt_long_outlined),
-                          title: Text('Factura ${invoice.invoiceId}'),
-                          subtitle: Text('Emisor · ${invoice.issuerName}'),
-                        ),
-                    ],
-                    if (day == null && _error == null)
-                      const Text(
-                        'La primera factura abrirá la jornada de tu sucursal.',
-                      ),
-                    if (day != null) ...[
-                      Text(
-                        day.businessDate,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      Text(
-                        day.isOpen
-                            ? (day.isReopened
-                                  ? 'Jornada reabierta'
-                                  : 'Jornada abierta')
-                            : 'Jornada cerrada',
-                      ),
-                      if (day.closing != null) ...[
-                        const SizedBox(height: 24),
+                      const SizedBox(height: 16),
+                      if (_error != null) ...[
                         Text(
-                          day.isOpen
-                              ? 'Último cierre guardado'
-                              : 'Resumen del cierre',
-                          style: Theme.of(context).textTheme.titleLarge,
+                          _error!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
-                        const Text(
-                          'El efectivo corresponde a ventas de esta jornada. Los abonos de deuda se consultan por separado.',
-                        ),
-                        for (final entry in labels.entries)
+                        for (final invoice in _blockers)
                           ListTile(
-                            title: Text(entry.value),
-                            trailing: Text(
-                              'RD\$ ${(day.closing![entry.key] ?? 0).toStringAsFixed(2)}',
-                            ),
+                            leading: const Icon(Icons.receipt_long_outlined),
+                            title: Text('Factura ${invoice.invoiceId}'),
+                            subtitle: Text('Emisor · ${invoice.issuerName}'),
                           ),
                       ],
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        onPressed: _saving ? null : _changeDay,
-                        child: Text(
-                          _saving
-                              ? 'Actualizando…'
-                              : day.isOpen
-                              ? 'Cerrar jornada'
-                              : 'Solicitar reapertura',
+                      if (day == null && _error == null)
+                        const Text(
+                          'La primera factura abrirá la jornada de tu sucursal.',
                         ),
-                      ),
+                      if (day != null) ...[
+                        Text(
+                          day.businessDate,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                        Text(
+                          day.isOpen
+                              ? (day.isReopened
+                                    ? 'Jornada reabierta'
+                                    : 'Jornada abierta')
+                              : 'Jornada cerrada',
+                        ),
+                        if (day.closing != null) ...[
+                          const SizedBox(height: 24),
+                          Text(
+                            day.isOpen
+                                ? 'Último cierre guardado'
+                                : 'Resumen del cierre',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const Text(
+                            'El efectivo corresponde a ventas de esta jornada. Los abonos de deuda se consultan por separado.',
+                          ),
+                          for (final entry in labels.entries)
+                            ListTile(
+                              title: Text(entry.value),
+                              trailing: Text(
+                                'RD\$ ${(day.closing![entry.key] ?? 0).toStringAsFixed(2)}',
+                              ),
+                            ),
+                        ],
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          onPressed: _saving ? null : _changeDay,
+                          child: Text(
+                            _saving
+                                ? 'Actualizando…'
+                                : day.isOpen
+                                ? 'Cerrar jornada'
+                                : 'Solicitar reapertura',
+                          ),
+                        ),
+                      ],
                     ],
-                    TextButton.icon(
-                      onPressed: _saving ? null : _load,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Actualizar jornada'),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 }
