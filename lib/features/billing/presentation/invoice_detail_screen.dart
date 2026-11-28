@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../providers.dart';
 import '../data/billing_models.dart';
+import 'cancellation_status.dart';
 
 class InvoiceDetailScreen extends ConsumerStatefulWidget {
   const InvoiceDetailScreen({required this.id, super.key});
@@ -42,7 +43,19 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
     final theme = Theme.of(context);
     final dates = MaterialLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const StandardBrand()),
+      appBar: AppBar(
+        title: const StandardBrand(),
+        actions: [
+          IconButton(
+            tooltip: 'Actualizar factura',
+            icon: const Icon(Icons.refresh),
+            onPressed: () {
+              ref.invalidate(cancellationRequestsProvider);
+              setState(() => _invoice = _load());
+            },
+          ),
+        ],
+      ),
       body: FutureBuilder<Invoice>(
         future: _invoice,
         builder: (context, snapshot) {
@@ -72,6 +85,10 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               Text('Detalle de factura', style: theme.textTheme.headlineSmall),
+              CancellationStatus(
+                invoiceId: invoice.id,
+                onReturn: () => setState(() => _invoice = _load()),
+              ),
               const SizedBox(height: 12),
               Card(
                 color: pirryBlack,

@@ -7,6 +7,8 @@ import 'package:pirry_ledger_core/core/http/api_exception.dart';
 import 'package:pirry_ledger_standard/features/billing/data/billing_models.dart';
 import 'package:pirry_ledger_standard/providers.dart';
 
+import 'cancellation_status.dart';
+
 class InvoicesScreen extends ConsumerStatefulWidget {
   const InvoicesScreen({super.key});
 
@@ -23,10 +25,11 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _load(refreshRequests: false);
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool refreshRequests = true}) async {
+    if (refreshRequests) ref.invalidate(cancellationRequestsProvider);
     final version = ++_loadVersion;
     setState(() {
       _loading = true;
@@ -73,6 +76,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
       await _load();
     } catch (e) {
       if (!mounted) return;
+      ref.invalidate(cancellationRequestsProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -97,6 +101,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cancellations = ref.watch(cancellationRequestsProvider).asData?.value;
     ref.listen(invoiceHistoryRevisionProvider, (_, _) => _load());
     final invoices = [..._invoices]
       ..sort((a, b) => b.issuedAtUtc.compareTo(a.issuedAtUtc));
@@ -155,18 +160,38 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                       ),
                     Card(
                       child: ListTile(
-                        onTap: () => context.push('/invoices/${inv.id}'),
+                        onTap: () async {
+                          await context.push('/invoices/${inv.id}');
+                          if (mounted) _load();
+                        },
                         title: Text(
                           '${inv.state} - \$${inv.total.toStringAsFixed(2)}',
                         ),
-                        subtitle: Text(
-                          localizations.formatTimeOfDay(
-                            TimeOfDay.fromDateTime(date),
-                          ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              localizations.formatTimeOfDay(
+                                TimeOfDay.fromDateTime(date),
+                              ),
+                            ),
+                            CancellationStatus(
+                              invoiceId: inv.id,
+                              onReturn: _load,
+                            ),
+                          ],
                         ),
                         trailing:
-                            (['Issued', 'Paid', 'InDebt'].contains(inv.state) ||
-                                inv.state == 'NotDelivered' && inv.isDelivery)
+                            (([
+                                      'Issued',
+                                      'Paid',
+                                      'InDebt',
+                                    ].contains(inv.state) &&
+                                    (inv.state == 'Issued' ||
+                                        cancellations?[inv.id.toLowerCase()]
+                                                ?.isPending !=
+                                            true)) ||
+                                (inv.state == 'NotDelivered' && inv.isDelivery))
                             ? PopupMenuButton<String>(
                                 tooltip: 'Acciones de la factura',
                                 enabled: !_updating,
@@ -206,7 +231,10 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                                         child: Text('Marcar como no entregada'),
                                       ),
                                   ],
-                                  if (inv.state != 'NotDelivered')
+                                  if (inv.state != 'NotDelivered' &&
+                                      cancellations?[inv.id.toLowerCase()]
+                                              ?.isPending !=
+                                          true)
                                     const PopupMenuItem(
                                       value: 'cancel',
                                       child: Text('Anular'),

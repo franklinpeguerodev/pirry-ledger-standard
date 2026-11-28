@@ -8,6 +8,17 @@ del servidor y se conserva la jornada original. Una transferencia queda
 pendiente de verificación. El historial se actualiza tras la confirmación.
 Franklin debe verificar el flujo con una factura propia, una ajena y caja cerrada.
 
+## Estado de anulación
+
+El historial y detalle identifican la última solicitud propia de anulación
+por factura, con estado y motivo de rechazo. Desde ese indicador se abren Mis
+solicitudes y al regresar se recargan factura y solicitud. Una solicitud
+pendiente oculta la acción de volver a pedir anulación. Actualizar permite
+consultar una resolución administrativa reciente.
+Franklin debe solicitar anulación, resolverla desde Admin y comprobar en
+Standard que una aprobación muestra la factura anulada y un rechazo conserva
+su estado anterior.
+
 ## Ayuda de acceso
 
 Desde «¿No puedes entrar?» se puede solicitar recuperación, reenviar la
