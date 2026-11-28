@@ -8,6 +8,20 @@ del servidor y se conserva la jornada original. Una transferencia queda
 pendiente de verificación. El historial se actualiza tras la confirmación.
 Franklin debe verificar el flujo con una factura propia, una ajena y caja cerrada.
 
+## Deudas de la sucursal
+
+El detalle permite abonar en efectivo o transferencia. Se valida un monto
+positivo con máximo dos decimales y hasta el saldo. Una transferencia mantiene
+el saldo y bloquea nuevos abonos hasta su resolución administrativa. Los abonos
+pueden registrarse con la jornada cerrada. El detalle y el historial de facturas
+se actualizan después de la confirmación del servidor.
+
+Desde el icono de deudas en caja se consultan las pendientes y saldadas de la
+sucursal de la sesión, incluidas las de otros emisores. El detalle muestra
+deudor, factura, total, saldo y transferencia pendiente. El botón Actualizar
+consulta de nuevo el servidor. La verificación con dos cajeros de una misma
+sucursal queda a cargo de Franklin al revisar el PR.
+
 ## Estado de anulación
 
 El historial y detalle identifican la última solicitud propia de anulación
