@@ -182,11 +182,16 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                           ],
                         ),
                         trailing:
-                            ['Issued', 'Paid', 'InDebt'].contains(inv.state) &&
-                                (inv.state == 'Issued' ||
-                                    cancellations?[inv.id.toLowerCase()]
-                                            ?.isPending !=
-                                        true)
+                            (([
+                                      'Issued',
+                                      'Paid',
+                                      'InDebt',
+                                    ].contains(inv.state) &&
+                                    (inv.state == 'Issued' ||
+                                        cancellations?[inv.id.toLowerCase()]
+                                                ?.isPending !=
+                                            true)) ||
+                                (inv.state == 'NotDelivered' && inv.isDelivery))
                             ? PopupMenuButton<String>(
                                 tooltip: 'Acciones de la factura',
                                 enabled: !_updating,
@@ -202,6 +207,11 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                                   }
                                 },
                                 itemBuilder: (context) => [
+                                  if (inv.state == 'NotDelivered')
+                                    const PopupMenuItem(
+                                      value: 'recover-invoice',
+                                      child: Text('Recuperar cobro'),
+                                    ),
                                   if (inv.state == 'Issued') ...[
                                     const PopupMenuItem(
                                       value: 'collect-payment',
@@ -221,9 +231,10 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                                         child: Text('Marcar como no entregada'),
                                       ),
                                   ],
-                                  if (cancellations?[inv.id.toLowerCase()]
-                                          ?.isPending !=
-                                      true)
+                                  if (inv.state != 'NotDelivered' &&
+                                      cancellations?[inv.id.toLowerCase()]
+                                              ?.isPending !=
+                                          true)
                                     const PopupMenuItem(
                                       value: 'cancel',
                                       child: Text('Anular'),

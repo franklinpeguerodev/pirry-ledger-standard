@@ -1,5 +1,13 @@
 # standard
 
+## Recuperar un delivery no entregado
+
+En el historial o detalle de una factura propia no entregada, «Recuperar cobro»
+permite cobrar en efectivo o transferencia. Se usa la operación de recuperación
+del servidor y se conserva la jornada original. Una transferencia queda
+pendiente de verificación. El historial se actualiza tras la confirmación.
+Franklin debe verificar el flujo con una factura propia, una ajena y caja cerrada.
+
 ## Deudas de la sucursal
 
 El detalle permite abonar en efectivo o transferencia. Se valida un monto
