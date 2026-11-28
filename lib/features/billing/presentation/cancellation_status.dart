@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:pirry_ledger_core/features/auth/presentation/auth_controller.dart';
 
 import '../data/permission_models.dart';
+import 'permissions_screen.dart';
 
 final cancellationRequestsProvider =
     FutureProvider.autoDispose<Map<String, PermissionRequest>>((ref) async {
@@ -67,7 +67,7 @@ class CancellationStatus extends ConsumerWidget {
             ].join('\n'),
           ),
           onPressed: () async {
-            await context.push('/permissions');
+            await PermissionsScreen.show(context);
             if (!context.mounted) return;
             ref.invalidate(cancellationRequestsProvider);
             onReturn();

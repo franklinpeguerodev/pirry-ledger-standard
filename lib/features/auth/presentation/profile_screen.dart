@@ -1,8 +1,10 @@
 import 'package:pirry_ledger_standard/shared/widgets/standard_brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:pirry_ledger_core/features/auth/presentation/auth_controller.dart';
+
+import '../../billing/presentation/permissions_screen.dart';
+import 'change_password_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({this.isModal = false, super.key});
@@ -92,7 +94,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ? null
                 : () {
                     Navigator.pop(context);
-                    context.push('/change-password');
+                    ChangePasswordScreen.show(context);
                   },
             child: const Text('Cambiar contraseña'),
           ),
@@ -101,7 +103,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ? null
                 : () {
                     Navigator.pop(context);
-                    context.push('/permissions');
+                    PermissionsScreen.show(context);
                   },
             child: const Text('Mis solicitudes'),
           ),
@@ -144,7 +146,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _closingSession
                       ? null
-                      : () => context.push('/change-password'),
+                      : () => ChangePasswordScreen.show(context),
                 ),
                 const Divider(height: 1, indent: 56),
                 ListTile(
@@ -153,7 +155,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _closingSession
                       ? null
-                      : () => context.push('/permissions'),
+                      : () => PermissionsScreen.show(context),
                 ),
               ],
             ),

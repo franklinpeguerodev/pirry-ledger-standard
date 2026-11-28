@@ -8,7 +8,14 @@ import '../data/permission_models.dart';
 import 'cancellation_status.dart';
 
 class PermissionsScreen extends ConsumerStatefulWidget {
-  const PermissionsScreen({super.key});
+  const PermissionsScreen({this.isModal = false, super.key});
+
+  final bool isModal;
+
+  static Future<void> show(BuildContext context) => showDialog<void>(
+    context: context,
+    builder: (_) => const PermissionsScreen(isModal: true),
+  );
 
   @override
   ConsumerState<PermissionsScreen> createState() => _PermissionsScreenState();
@@ -17,6 +24,7 @@ class PermissionsScreen extends ConsumerStatefulWidget {
 class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
   late Future<List<PermissionRequest>> _requests = _load();
   bool _requesting = false;
+  String? _requestError;
 
   Future<List<PermissionRequest>> _load() async {
     final data =
@@ -41,7 +49,10 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
   }
 
   Future<void> _requestSummary() async {
-    setState(() => _requesting = true);
+    setState(() {
+      _requesting = true;
+      _requestError = null;
+    });
     try {
       await ref
           .read(apiClientProvider)
@@ -50,10 +61,13 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
             body: {'requestedPermission': 'ViewSalesSummary'},
           );
       if (mounted) _refresh();
-    } on ApiException catch (error) {
+    } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
+        setState(() {
+          _requestError = error is ApiException
+              ? error.message
+              : 'No se pudo enviar la solicitud.';
+        });
       }
     } finally {
       if (mounted) setState(() => _requesting = false);
@@ -95,57 +109,72 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Mis solicitudes')),
-      body: RefreshableContent(
-        onRefresh: _refresh,
-        child: Column(
-          children: [
-            Wrap(
-              spacing: 8,
-              children: [
-                TextButton(
-                  onPressed: _requesting ? null : _requestSummary,
-                  child: const Text('Solicitar acceso al resumen'),
-                ),
-                TextButton(
-                  onPressed: _showSummary,
-                  child: const Text('Ver resumen de ejemplo'),
-                ),
-              ],
+    const title = Text('Mis solicitudes');
+    final body = RefreshableContent(
+      onRefresh: _refresh,
+      child: Column(
+        children: [
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton(
+                onPressed: _requesting ? null : _requestSummary,
+                child: const Text('Solicitar acceso al resumen'),
+              ),
+              TextButton(
+                onPressed: _showSummary,
+                child: const Text('Ver resumen de ejemplo'),
+              ),
+            ],
+          ),
+          if (_requestError case final error?)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                error,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
             ),
-            Expanded(
-              child: FutureBuilder<List<PermissionRequest>>(
-                future: _requests,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (snapshot.hasError) {
-                    return Center(child: Text(snapshot.error.toString()));
-                  }
-                  final requests = snapshot.data!;
-                  if (requests.isEmpty) {
-                    return const Center(child: Text('Sin solicitudes.'));
-                  }
-                  return ListView.builder(
-                    itemCount: requests.length,
-                    itemBuilder: (context, index) {
-                      final request = requests[index];
-                      final permission = request.requestedPermission;
-                      final title = switch (permission.split(':').first) {
-                        'CancelInvoice' => 'Anulación de factura',
-                        'ViewSalesSummary' => 'Resumen de ventas',
-                        _ => permission,
-                      };
-                      final state = switch (request.state) {
-                        'Pending' => 'Pendiente',
-                        'Approved' => 'Aprobada',
-                        'Applied' => 'Aplicada',
-                        'Rejected' => 'Rechazada',
-                        _ => request.state,
-                      };
-                      return ListTile(
+          Expanded(
+            child: FutureBuilder<List<PermissionRequest>>(
+              future: _requests,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  final error = snapshot.error;
+                  return Center(
+                    child: Text(
+                      error is ApiException
+                          ? error.message
+                          : 'No se pudieron consultar las solicitudes.',
+                    ),
+                  );
+                }
+                final requests = snapshot.data!;
+                if (requests.isEmpty) {
+                  return const Center(child: Text('Sin solicitudes.'));
+                }
+                return ListView.builder(
+                  itemCount: requests.length,
+                  itemBuilder: (context, index) {
+                    final request = requests[index];
+                    final permission = request.requestedPermission;
+                    final title = switch (permission.split(':').first) {
+                      'CancelInvoice' => 'Anulación de factura',
+                      'ViewSalesSummary' => 'Resumen de ventas',
+                      _ => permission,
+                    };
+                    final state = switch (request.state) {
+                      'Pending' => 'Pendiente',
+                      'Approved' => 'Aprobada',
+                      'Applied' => 'Aplicada',
+                      'Rejected' => 'Rechazada',
+                      _ => request.state,
+                    };
+                    return Card(
+                      child: ListTile(
                         title: Text(title),
                         subtitle: Text(
                           [
@@ -156,15 +185,31 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                               reason,
                           ].join('\n'),
                         ),
-                      );
-                    },
-                  );
-                },
-              ),
+                      ),
+                    );
+                  },
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+    if (widget.isModal) {
+      return AlertDialog(
+        title: title,
+        content: SizedBox(width: 520, height: 460, child: body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: title),
+      body: body,
     );
   }
 }

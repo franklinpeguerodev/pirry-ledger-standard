@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pirry_ledger_core/core/http/api_client.dart';
+import 'package:pirry_ledger_core/core/http/api_exception.dart';
 import 'package:pirry_ledger_core/core/storage/secure_token_storage.dart';
 import 'package:pirry_ledger_core/features/auth/presentation/auth_controller.dart';
 import 'package:pirry_ledger_standard/app.dart';
@@ -19,8 +20,33 @@ class SignedInController extends AuthController {
 
 class Client extends Fake implements ApiClient {
   int dayReads = 0;
+  int requestReads = 0;
+  String currentPassword = 'PruebaActual1';
+
+  @override
+  Future<dynamic> post(String path, {Map<String, dynamic>? body}) async {
+    expect(path, '/api/auth/change-password');
+    if (body!['currentPassword'] != currentPassword) {
+      throw ApiException('La contraseña actual es incorrecta.');
+    }
+    currentPassword = body['newPassword'] as String;
+  }
+
   @override
   Future<dynamic> get(String path) async {
+    if (path == '/api/permissions/requests/mine') {
+      requestReads++;
+      return [
+        {
+          'id': 'solicitud',
+          'requesterId': 'cajero',
+          'requestedPermission': 'CancelInvoice:123',
+          'state': 'Rejected',
+          'rejectionReason': 'La factura ya se entregó.',
+          'createdAtUtc': '2026-11-28T12:00:00Z',
+        },
+      ];
+    }
     if (path == '/api/billing/products') {
       return [
         {
@@ -40,6 +66,75 @@ class Client extends Fake implements ApiClient {
 }
 
 void main() {
+  testWidgets(
+    'Consulta solicitudes y cambia contraseña sin abandonar el borrador',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1280));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final client = Client();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            apiClientProvider.overrideWithValue(client),
+            authControllerProvider.overrideWith(SignedInController.new),
+          ],
+          child: const PirryLedgerStandardApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Agregar Hamburguesa'));
+      await tester.pumpAndSettle();
+      final draft = find.textContaining('Emitir factura ·');
+      final draftLabel = tester.widget<Text>(draft).data!;
+      await tester.tap(find.byTooltip('Mi cuenta'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mis solicitudes'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('Rechazada'), findsOneWidget);
+      expect(find.textContaining('La factura ya se entregó.'), findsOneWidget);
+      final reads = client.requestReads;
+      await tester.drag(
+        find.text('Anulación de factura'),
+        const Offset(0, 250),
+      );
+      await tester.pumpAndSettle();
+      expect(client.requestReads, greaterThan(reads));
+      await tester.tap(find.text('Cerrar'));
+      await tester.pumpAndSettle();
+      expect(find.text(draftLabel), findsOneWidget);
+
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Mi cuenta'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cambiar contraseña'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 340);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      final fields = find.byType(TextFormField);
+      const newPassword = 'PruebaNueva2';
+      await tester.enterText(fields.at(0), 'PruebaErrada1');
+      await tester.enterText(fields.at(1), newPassword);
+      await tester.enterText(fields.at(2), newPassword);
+      await tester.tap(find.text('Actualizar'));
+      await tester.pumpAndSettle();
+      expect(find.text('La contraseña actual es incorrecta.'), findsOneWidget);
+      expect(client.currentPassword, 'PruebaActual1');
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.enterText(fields.first, client.currentPassword);
+      await tester.tap(find.text('Actualizar'));
+      await tester.pumpAndSettle();
+      expect(client.currentPassword, newPassword);
+      expect(find.text('Contraseña actualizada.'), findsOneWidget);
+      expect(find.text(draftLabel), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets(
     'La barra deja cuenta y avisos y permite navegar entre deudas y jornada',
     (tester) async {
