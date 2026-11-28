@@ -363,10 +363,12 @@ packages:
   pirry_ledger_core:
     dependency: "direct main"
     description:
-      path: "../pirry-ledger-core"
-      relative: true
-    source: path
-    version: "1.0.0"
+      path: "."
+      ref: "0ba1b69857bc7f5506d007f1432de85172007e21"
+      resolved-ref: "0ba1b69857bc7f5506d007f1432de85172007e21"
+      url: "https://github.com/franklinpeguerodev/pirry-ledger-core.git"
+    source: git
+    version: "1.1.0"
   platform:
     dependency: transitive
     description:

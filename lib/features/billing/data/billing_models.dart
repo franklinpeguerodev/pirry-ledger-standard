@@ -1,3 +1,27 @@
+class ProductCategory {
+  ProductCategory.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      subcategories = (json['subcategories'] as List<dynamic>)
+          .map(
+            (item) => ProductSubcategory.fromJson(item as Map<String, dynamic>),
+          )
+          .toList();
+
+  final String id;
+  final String name;
+  final List<ProductSubcategory> subcategories;
+}
+
+class ProductSubcategory {
+  ProductSubcategory.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String;
+
+  final String id;
+  final String name;
+}
+
 class Product {
   const Product({
     required this.id,
@@ -5,21 +29,36 @@ class Product {
     this.description,
     required this.price,
     required this.isActive,
+    this.imageKey,
+    this.imageVersion,
+    this.subcategoryId,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
-        id: json['id'] as String,
-        name: json['name'] as String? ?? '',
-        description: json['description'] as String?,
-        price: (json['price'] as num).toDouble(),
-        isActive: json['isActive'] as bool? ?? false,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String? ?? '',
+    description: json['description'] as String?,
+    price: (json['price'] as num).toDouble(),
+    isActive: json['isActive'] as bool? ?? false,
+    imageKey: json['imageKey'] as String?,
+    imageVersion: json['imageVersion'] as String?,
+    subcategoryId: json['subcategoryId'] as String?,
+  );
 
   final String id;
   final String name;
   final String? description;
   final double price;
   final bool isActive;
+  final String? subcategoryId;
+
+  /// La clave de la foto en el bucket. `null` cuando el producto no tiene
+  /// foto (ADR 015).
+  final String? imageKey;
+
+  /// El sha256 de la foto guardada. Sirve para saber si la copia local
+  /// esta al dia.
+  final String? imageVersion;
 }
 
 class InvoiceItem {
@@ -33,13 +72,13 @@ class InvoiceItem {
   });
 
   factory InvoiceItem.fromJson(Map<String, dynamic> json) => InvoiceItem(
-        id: json['id'] as String,
-        productId: json['productId'] as String?,
-        name: json['name'] as String? ?? '',
-        unitPrice: (json['unitPrice'] as num).toDouble(),
-        quantity: json['quantity'] as int? ?? 0,
-        lineTotal: (json['lineTotal'] as num).toDouble(),
-      );
+    id: json['id'] as String,
+    productId: json['productId'] as String?,
+    name: json['name'] as String? ?? '',
+    unitPrice: (json['unitPrice'] as num).toDouble(),
+    quantity: json['quantity'] as int? ?? 0,
+    lineTotal: (json['lineTotal'] as num).toDouble(),
+  );
 
   final String id;
   final String? productId;
@@ -67,24 +106,24 @@ class Invoice {
   });
 
   factory Invoice.fromJson(Map<String, dynamic> json) => Invoice(
-        id: json['id'] as String,
-        state: json['state'] as String? ?? '',
-        isDelivery: json['isDelivery'] as bool? ?? false,
-        branchId: json['branchId'] as String,
-        branchName: json['branchName'] as String? ?? '',
-        branchAddress: json['branchAddress'] as String? ?? '',
-        issuedAtUtc: DateTime.parse(json['issuedAtUtc'] as String),
-        total: (json['total'] as num).toDouble(),
-        paidAmount: (json['paidAmount'] as num).toDouble(),
-        balance: (json['balance'] as num).toDouble(),
-        debtorName: json['debtorName'] as String?,
-        items: (json['items'] as List<dynamic>? ?? [])
-            .map((e) => InvoiceItem.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        payments: (json['payments'] as List<dynamic>? ?? [])
-            .map((e) => InvoicePayment.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+    id: json['id'] as String,
+    state: json['state'] as String? ?? '',
+    isDelivery: json['isDelivery'] as bool? ?? false,
+    branchId: json['branchId'] as String,
+    branchName: json['branchName'] as String? ?? '',
+    branchAddress: json['branchAddress'] as String? ?? '',
+    issuedAtUtc: DateTime.parse(json['issuedAtUtc'] as String),
+    total: (json['total'] as num).toDouble(),
+    paidAmount: (json['paidAmount'] as num).toDouble(),
+    balance: (json['balance'] as num).toDouble(),
+    debtorName: json['debtorName'] as String?,
+    items: (json['items'] as List<dynamic>? ?? [])
+        .map((e) => InvoiceItem.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    payments: (json['payments'] as List<dynamic>? ?? [])
+        .map((e) => InvoicePayment.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
 
   final String id;
   final String state;
@@ -115,20 +154,20 @@ class InvoicePayment {
   });
 
   factory InvoicePayment.fromJson(Map<String, dynamic> json) => InvoicePayment(
-        id: json['id'] as String,
-        kind: json['kind'] as String? ?? '',
-        method: json['method'] as String? ?? '',
-        status: json['status'] as String? ?? '',
-        amount: (json['amount'] as num).toDouble(),
-        receivedAmount: json['receivedAmount'] == null
-            ? null
-            : (json['receivedAmount'] as num).toDouble(),
-        changeAmount: json['changeAmount'] == null
-            ? null
-            : (json['changeAmount'] as num).toDouble(),
-        registeredAtUtc: DateTime.parse(json['registeredAtUtc'] as String),
-        registeredByUserId: json['registeredByUserId'] as String,
-      );
+    id: json['id'] as String,
+    kind: json['kind'] as String? ?? '',
+    method: json['method'] as String? ?? '',
+    status: json['status'] as String? ?? '',
+    amount: (json['amount'] as num).toDouble(),
+    receivedAmount: json['receivedAmount'] == null
+        ? null
+        : (json['receivedAmount'] as num).toDouble(),
+    changeAmount: json['changeAmount'] == null
+        ? null
+        : (json['changeAmount'] as num).toDouble(),
+    registeredAtUtc: DateTime.parse(json['registeredAtUtc'] as String),
+    registeredByUserId: json['registeredByUserId'] as String,
+  );
 
   final String id;
   final String kind;
