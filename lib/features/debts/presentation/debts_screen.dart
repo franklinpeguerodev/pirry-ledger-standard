@@ -5,6 +5,7 @@ import 'package:pirry_ledger_core/core/http/api_exception.dart';
 
 import '../data/debts_repository.dart';
 import '../debt_providers.dart';
+import '../../../shared/widgets/standard_brand.dart';
 
 class DebtsScreen extends ConsumerStatefulWidget {
   const DebtsScreen({super.key});
@@ -16,22 +17,26 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
   late Future<List<DebtSummary>> _debts = _load();
   bool _settled = false;
   Future<List<DebtSummary>> _load() => ref.read(debtsRepositoryProvider).list();
-  void _refresh() => setState(() => _debts = _load());
+  void _refresh() => setState(() {
+    _debts = _load();
+  });
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Deudas de mi sucursal'),
-      actions: [
-        IconButton(
-          tooltip: 'Actualizar deudas',
-          onPressed: _refresh,
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
+      title: const StandardBrand(),
+      actions: const [ProfileAction()],
     ),
     body: Column(
       children: [
+        ListTile(
+          title: const Text('Deudas de mi sucursal'),
+          trailing: IconButton(
+            tooltip: 'Actualizar deudas',
+            onPressed: _refresh,
+            icon: const Icon(Icons.refresh),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.all(16),
           child: SegmentedButton<bool>(

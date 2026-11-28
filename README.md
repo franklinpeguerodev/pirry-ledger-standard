@@ -1,5 +1,9 @@
 # standard
 
+La barra superior utiliza la marca y la paleta oscura de Admin, con acceso a
+notificaciones y Mi cuenta. La navegación inferior reúne Facturar, Historial,
+Deudas y Jornada. Al cerrar Mi cuenta se regresa a la pantalla anterior.
+
 ## Avisos propios
 
 La campana abre la bandeja y muestra cuántos avisos quedan sin leer. Consultar
@@ -25,7 +29,7 @@ el saldo y bloquea nuevos abonos hasta su resolución administrativa. Los abonos
 pueden registrarse con la jornada cerrada. El detalle y el historial de facturas
 se actualizan después de la confirmación del servidor.
 
-Desde el icono de deudas en caja se consultan las pendientes y saldadas de la
+Desde Deudas en la navegación inferior se consultan las pendientes y saldadas de la
 sucursal de la sesión, incluidas las de otros emisores. El detalle muestra
 deudor, factura, total, saldo y transferencia pendiente. El botón Actualizar
 consulta de nuevo el servidor. La verificación con dos cajeros de una misma
@@ -52,7 +56,7 @@ solicitud, se bloquean nuevos envíos y el regreso al paso anterior.
 
 ## Jornada en caja
 
-La cabecera de caja permite consultar la jornada de la sucursal de la sesión.
+La navegación inferior permite consultar la jornada de la sucursal de la sesión.
 La primera factura abre la jornada. Cuando el servidor exige cierre o reapertura,
 la app ofrece consultar la jornada y conserva el pedido para volver a emitirlo.
 La reapertura requiere confirmación. Un cierre bloqueado identifica las facturas

@@ -5,6 +5,7 @@ import 'package:pirry_ledger_core/features/auth/presentation/auth_controller.dar
 
 import '../../../providers.dart';
 import '../data/business_days_repository.dart';
+import '../../../shared/widgets/standard_brand.dart';
 
 class BusinessDayScreen extends ConsumerStatefulWidget {
   const BusinessDayScreen({super.key});
@@ -138,7 +139,10 @@ class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
       'notDelivered': 'No entregadas',
     };
     return Scaffold(
-      appBar: AppBar(title: const Text('Jornada de mi sucursal')),
+      appBar: AppBar(
+        title: const StandardBrand(),
+        actions: const [ProfileAction()],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : Center(
@@ -147,6 +151,11 @@ class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
+                    Text(
+                      'Jornada de mi sucursal',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 16),
                     if (_error != null) ...[
                       Text(
                         _error!,

@@ -11,15 +11,21 @@ class StandardBrand extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      const CircleAvatar(
-        backgroundColor: standardRed,
-        foregroundColor: Colors.white,
-        child: Icon(Icons.lunch_dining_rounded),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: standardRed,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Padding(
+          padding: EdgeInsets.all(10),
+          child: Icon(Icons.lunch_dining_rounded, color: Colors.white),
+        ),
       ),
-      const SizedBox(width: 10),
+      const SizedBox(width: 12),
       Flexible(
         child: Text(
-          'Pirry-Ledger',
+          'Pirry Ledger',
+          maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
@@ -38,10 +44,11 @@ class ProfileAction extends StatelessWidget {
     children: [
       const NotificationAction(),
       IconButton(
-        tooltip: 'Perfil',
+        tooltip: 'Mi cuenta',
         icon: const Icon(Icons.account_circle_outlined),
-        onPressed: () => context.go('/profile'),
+        onPressed: () => context.push('/profile'),
       ),
+      const SizedBox(width: 8),
     ],
   );
 }

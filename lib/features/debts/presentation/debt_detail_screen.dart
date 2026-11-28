@@ -18,7 +18,9 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
   late Future<DebtSummary> _debt = _load();
   Future<DebtSummary> _load() =>
       ref.read(debtsRepositoryProvider).get(widget.id);
-  void _refresh() => setState(() => _debt = _load());
+  void _refresh() => setState(() {
+    _debt = _load();
+  });
 
   Future<void> _pay(DebtSummary debt) async {
     final updated = await showDialog<DebtSummary>(
@@ -27,7 +29,9 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
       builder: (_) => DebtPaymentDialog(debt: debt),
     );
     if (!mounted || updated == null) return;
-    setState(() => _debt = Future.value(updated));
+    setState(() {
+      _debt = Future.value(updated);
+    });
     ref.read(invoiceHistoryRevisionProvider.notifier).state++;
   }
 

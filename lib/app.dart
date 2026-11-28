@@ -45,7 +45,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/debts', builder: (_, _) => const DebtsScreen()),
+      GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
       GoRoute(
         path: '/debts/:id',
         builder: (_, state) =>
@@ -62,10 +62,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/notifications',
         builder: (_, _) => const NotificationsScreen(),
       ),
-      GoRoute(
-        path: '/business-day',
-        builder: (_, _) => const BusinessDayScreen(),
-      ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/home', redirect: (_, _) => '/issue-invoice'),
       GoRoute(
@@ -76,31 +72,37 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, shell) => Scaffold(
           body: shell,
           bottomNavigationBar: NavigationBar(
-            backgroundColor: const Color(0xFF191716),
+            backgroundColor: Theme.of(context).colorScheme.surface,
             indicatorColor: Theme.of(context).colorScheme.primaryContainer,
-            labelTextStyle: const WidgetStatePropertyAll(
-              TextStyle(color: Colors.white),
+            surfaceTintColor: Colors.transparent,
+            labelTextStyle: WidgetStatePropertyAll(
+              TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontSize: 12,
+              ),
             ),
             selectedIndex: shell.currentIndex,
             onDestinationSelected: (index) => shell.goBranch(index),
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.point_of_sale_outlined, color: Colors.white),
-                selectedIcon: Icon(
-                  Icons.point_of_sale_rounded,
-                  color: Colors.black,
-                ),
+                icon: Icon(Icons.point_of_sale_outlined),
+                selectedIcon: Icon(Icons.point_of_sale_rounded),
                 label: 'Facturar',
               ),
               NavigationDestination(
-                icon: Icon(Icons.history_rounded, color: Colors.white),
-                selectedIcon: Icon(Icons.history_rounded, color: Colors.black),
+                icon: Icon(Icons.history_rounded),
+                selectedIcon: Icon(Icons.history_rounded),
                 label: 'Historial',
               ),
               NavigationDestination(
-                icon: Icon(Icons.person_outline_rounded, color: Colors.white),
-                selectedIcon: Icon(Icons.person_rounded, color: Colors.black),
-                label: 'Perfil',
+                icon: Icon(Icons.request_quote_outlined),
+                selectedIcon: Icon(Icons.request_quote),
+                label: 'Deudas',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.store_outlined),
+                selectedIcon: Icon(Icons.store),
+                label: 'Jornada',
               ),
             ],
           ),
@@ -124,9 +126,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
+              GoRoute(path: '/debts', builder: (_, _) => const DebtsScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
               GoRoute(
-                path: '/profile',
-                builder: (_, _) => const ProfileScreen(),
+                path: '/business-day',
+                builder: (_, _) => const BusinessDayScreen(),
               ),
             ],
           ),
