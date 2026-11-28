@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'shared/widgets/standard_theme.dart';
 import 'features/business_days/presentation/business_day_screen.dart';
+import 'features/notifications/presentation/notifications_screen.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,6 +42,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/notifications',
+        builder: (_, _) => const NotificationsScreen(),
+      ),
       GoRoute(
         path: '/business-day',
         builder: (_, _) => const BusinessDayScreen(),

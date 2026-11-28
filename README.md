@@ -1,5 +1,14 @@
 # standard
 
+## Avisos propios
+
+La campana abre la bandeja y muestra cuántos avisos quedan sin leer. Consultar
+la bandeja conserva su estado. «Marcar como leído» y «Marcar todos como leídos»
+guardan la lectura en el servidor y actualizan el indicador. Actualizar consulta
+nuevos avisos. Las fechas se muestran en hora dominicana.
+Franklin debe comprobar la recepción y persistencia con una resolución real
+de permiso o transferencia y después de volver a iniciar sesión.
+
 ## Ayuda de acceso
 
 Desde «¿No puedes entrar?» se puede solicitar recuperación, reenviar la
