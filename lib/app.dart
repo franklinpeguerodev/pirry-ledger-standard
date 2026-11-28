@@ -4,6 +4,9 @@ import 'shared/widgets/standard_theme.dart';
 import 'features/business_days/presentation/business_day_screen.dart';
 import 'features/notifications/presentation/notifications_screen.dart';
 
+import 'features/debts/presentation/debts_screen.dart';
+import 'features/debts/presentation/debt_detail_screen.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -42,6 +45,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      GoRoute(path: '/debts', builder: (_, _) => const DebtsScreen()),
+      GoRoute(
+        path: '/debts/:id',
+        builder: (_, state) =>
+            DebtDetailScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/recover-invoice/:id',
+        builder: (_, state) => CollectPaymentScreen(
+          id: state.pathParameters['id']!,
+          recovery: true,
+        ),
+      ),
       GoRoute(
         path: '/notifications',
         builder: (_, _) => const NotificationsScreen(),

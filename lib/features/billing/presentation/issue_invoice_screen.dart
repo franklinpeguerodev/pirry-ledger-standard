@@ -356,6 +356,11 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
         title: const StandardBrand(),
         actions: [
           IconButton(
+            tooltip: 'Deudas de mi sucursal',
+            onPressed: () => context.push('/debts'),
+            icon: const Icon(Icons.request_quote_outlined),
+          ),
+          IconButton(
             tooltip: 'Jornada de mi sucursal',
             onPressed: () => context.push('/business-day'),
             icon: const Icon(Icons.store_outlined),

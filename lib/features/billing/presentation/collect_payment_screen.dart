@@ -9,9 +9,14 @@ import 'package:pirry_ledger_standard/features/billing/data/billing_models.dart'
 import 'package:pirry_ledger_standard/providers.dart';
 
 class CollectPaymentScreen extends ConsumerStatefulWidget {
-  const CollectPaymentScreen({required this.id, super.key});
+  const CollectPaymentScreen({
+    required this.id,
+    this.recovery = false,
+    super.key,
+  });
 
   final String id;
+  final bool recovery;
 
   @override
   ConsumerState<CollectPaymentScreen> createState() =>
@@ -83,14 +88,15 @@ class _CollectPaymentScreenState extends ConsumerState<CollectPaymentScreen> {
     }
     setState(() => _submitting = true);
     try {
-      final inv = await ref
-          .read(billingRepositoryProvider)
-          .collect(
-            id: widget.id,
-            method: _method,
-            amount: amount,
-            receivedAmount: received,
-          );
+      final repository = ref.read(billingRepositoryProvider);
+      final inv = widget.recovery
+          ? await repository.recover(widget.id, _method, amount)
+          : await repository.collect(
+              id: widget.id,
+              method: _method,
+              amount: amount,
+              receivedAmount: received,
+            );
       if (mounted) {
         ref.read(invoiceHistoryRevisionProvider.notifier).state++;
       }
@@ -140,7 +146,16 @@ class _CollectPaymentScreenState extends ConsumerState<CollectPaymentScreen> {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text('Cobrar factura', style: theme.textTheme.headlineSmall),
+                Text(
+                  widget.recovery
+                      ? 'Recuperar cobro de delivery'
+                      : 'Cobrar factura',
+                  style: theme.textTheme.headlineSmall,
+                ),
+                if (widget.recovery)
+                  const Text(
+                    'La factura conserva su fecha y jornada original.',
+                  ),
                 const SizedBox(height: 12),
                 Card(
                   color: pirryBlack,
@@ -233,7 +248,10 @@ class _CollectPaymentScreenState extends ConsumerState<CollectPaymentScreen> {
                 FilledButton.icon(
                   onPressed:
                       _submitting ||
-                          invoice.state != 'Issued' ||
+                          (widget.recovery
+                              ? invoice.state != 'NotDelivered' ||
+                                    !invoice.isDelivery
+                              : invoice.state != 'Issued') ||
                           amount <= 0 ||
                           (needsCash && !validCash)
                       ? null
@@ -241,18 +259,19 @@ class _CollectPaymentScreenState extends ConsumerState<CollectPaymentScreen> {
                   icon: const Icon(Icons.receipt_long_outlined),
                   label: Text(_submitting ? 'Registrando…' : 'Registrar pago'),
                 ),
-                OutlinedButton.icon(
-                  onPressed: _submitting || invoice.state != 'Issued'
-                      ? null
-                      : () async {
-                          final saved = await context.push<bool>(
-                            '/leave-as-debt/${invoice.id}',
-                          );
-                          if (context.mounted && saved == true) context.pop();
-                        },
-                  icon: const Icon(Icons.request_quote_outlined),
-                  label: const Text('Dejar como deuda'),
-                ),
+                if (!widget.recovery)
+                  OutlinedButton.icon(
+                    onPressed: _submitting || invoice.state != 'Issued'
+                        ? null
+                        : () async {
+                            final saved = await context.push<bool>(
+                              '/leave-as-debt/${invoice.id}',
+                            );
+                            if (context.mounted && saved == true) context.pop();
+                          },
+                    icon: const Icon(Icons.request_quote_outlined),
+                    label: const Text('Dejar como deuda'),
+                  ),
               ],
             ),
     );
