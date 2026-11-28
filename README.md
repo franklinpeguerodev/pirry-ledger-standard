@@ -14,6 +14,17 @@ deudor, factura, total, saldo y transferencia pendiente. El botón Actualizar
 consulta de nuevo el servidor. La verificación con dos cajeros de una misma
 sucursal queda a cargo de Franklin al revisar el PR.
 
+## Estado de anulación
+
+El historial y detalle identifican la última solicitud propia de anulación
+por factura, con estado y motivo de rechazo. Desde ese indicador se abren Mis
+solicitudes y al regresar se recargan factura y solicitud. Una solicitud
+pendiente oculta la acción de volver a pedir anulación. Actualizar permite
+consultar una resolución administrativa reciente.
+Franklin debe solicitar anulación, resolverla desde Admin y comprobar en
+Standard que una aprobación muestra la factura anulada y un rechazo conserva
+su estado anterior.
+
 ## Ayuda de acceso
 
 Desde «¿No puedes entrar?» se puede solicitar recuperación, reenviar la
