@@ -152,6 +152,7 @@ class PirryLedgerStandardApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
       title: 'Pirry Ledger Standard',
       theme: standardTheme(),
       routerConfig: router,
