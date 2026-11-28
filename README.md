@@ -1,5 +1,13 @@
 # standard
 
+## Ayuda de acceso
+
+Desde «¿No puedes entrar?» se puede solicitar recuperación, reenviar la
+activación o ingresar un código existente. La recuperación guía desde el correo
+hasta la nueva contraseña y permite volver al login conservando el correo.
+Los errores conservan los campos para corregirlos. Mientras se envía una
+solicitud, se bloquean nuevos envíos y el regreso al paso anterior.
+
 ## Jornada en caja
 
 La cabecera de caja permite consultar la jornada de la sucursal de la sesión.
