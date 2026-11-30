@@ -52,7 +52,7 @@ Quedan pendientes la comparación visual y táctil con Admin en tablet y la
 comprobación del icono en el lanzador de Android.
 
 Codex instaló y ejecutó Standard en el Samsung SM G998U con
-`flutter run -d R5CR70ZNBCK --debug --no-pub --dart-define=API_BASE_URL=https://pirry-ledger-1.onrender.com`.
+`flutter run -d <ID_DISPOSITIVO> --debug --no-pub --dart-define=API_BASE_URL=<URL_DEL_BACKEND>`.
 La aplicación inició y hot reload respondió correctamente. El APK compilado
 sin `API_BASE_URL` sirve como comprobación de compilación; ejecutar la app
 requiere pasar esa URL, porque `Env.validate()` la exige al iniciar.
@@ -77,7 +77,7 @@ el cambio comprobó el gesto de actualización a 800 × 1280, el formulario con
 teclado simulado a 1280 × 800, el rechazo sin cambio de contraseña en el
 servidor simulado, la confirmación y el regreso al borrador. Codex también
 compiló, instaló y abrió esta versión en el Samsung SM G998U con
-`flutter run -d R5CR70ZNBCK --debug --no-pub --dart-define=API_BASE_URL=https://pirry-ledger-1.onrender.com`.
+`flutter run -d <ID_DISPOSITIVO> --debug --no-pub --dart-define=API_BASE_URL=<URL_DEL_BACKEND>`.
 Queda pendiente verificar el flujo en una tablet física contra el servidor real.
 
 ## Avisos propios
