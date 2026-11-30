@@ -1,5 +1,8 @@
 # standard
 
+La dependencia compartida `pirry_ledger_core` está fijada a la revisión
+publicada de Core 1.1.0 (`bc01ea6`). Flutter la resuelve desde Git.
+
 ## Actualización de datos
 
 Deslizar hacia abajo vuelve a consultar Historial, detalle de factura, Jornada,
