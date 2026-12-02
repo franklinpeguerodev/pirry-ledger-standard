@@ -16,6 +16,9 @@ class SignedInController extends AuthController {
       branchId: 'sucursal',
     );
   }
+
+  @override
+  Future<void> logout() async => state = const AuthState();
 }
 
 class Client extends Fake implements ApiClient {
@@ -44,6 +47,13 @@ class Client extends Fake implements ApiClient {
           'state': 'Rejected',
           'rejectionReason': 'La factura ya se entregó.',
           'createdAtUtc': '2026-11-28T12:00:00Z',
+        },
+        {
+          'id': 'solicitud-histórica',
+          'requesterId': 'cajero',
+          'requestedPermission': 'ViewSalesSummary',
+          'state': 'Applied',
+          'createdAtUtc': '2026-11-27T12:00:00Z',
         },
       ];
     }
@@ -91,6 +101,9 @@ void main() {
       await tester.tap(find.text('Mis solicitudes'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Solicitar acceso al resumen'), findsNothing);
+      expect(find.text('Ver resumen de ejemplo'), findsNothing);
+      expect(find.text('Resumen de ventas (retirado)'), findsOneWidget);
       expect(find.textContaining('Rechazada'), findsOneWidget);
       expect(find.textContaining('La factura ya se entregó.'), findsOneWidget);
       final reads = client.requestReads;
@@ -219,6 +232,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Agregar Hamburguesa'));
       await tester.pumpAndSettle();
+      expect(find.text('Pedido actual'), findsOneWidget);
+      expect(find.text('1 × RD\$ 125.00'), findsOneWidget);
       final draftLabel = tester
           .widget<Text>(find.textContaining('Emitir factura ·'))
           .data;
@@ -247,6 +262,21 @@ void main() {
         Duration.zero,
       );
       expect(find.text(draftLabel!), findsOneWidget);
+      expect(find.text('Pedido actual'), findsNothing);
+      await tester.tap(find.byTooltip('Mi cuenta'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cerrar sesión'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(FilledButton),
+          matching: find.text('Cerrar sesión'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, '/login');
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Entrar a caja'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

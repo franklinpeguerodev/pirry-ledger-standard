@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pirry_ledger_standard/shared/widgets/standard_panels.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:pirry_ledger_core/core/http/api_exception.dart';
@@ -90,40 +91,46 @@ class _EditItemsScreenState extends ConsumerState<EditItemsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Editar items')),
+      appBar: AppBar(title: const Text('Editar productos')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-          ? Center(child: Text(_error!))
+          ? StandardFeedback(Icons.cloud_off_outlined, _error!)
           : Column(
               children: [
                 Expanded(
                   child: ListView.builder(
+                    padding: const EdgeInsets.all(16),
                     itemCount: _products.length,
                     itemBuilder: (ctx, i) {
                       final p = _products[i];
                       final ctrl = TextEditingController(
                         text: (_quantities[p.id] ?? 0).toString(),
                       );
-                      return ListTile(
-                        title: Text(p.name),
-                        subtitle: Text('\$${p.price.toStringAsFixed(2)}'),
-                        trailing: SizedBox(
-                          width: 80,
-                          child: TextField(
-                            controller: ctrl,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Cant.',
+                      return Card(
+                        child: ListTile(
+                          leading: const CircleAvatar(
+                            child: Icon(Icons.restaurant_menu_outlined),
+                          ),
+                          title: Text(p.name),
+                          subtitle: Text('\$${p.price.toStringAsFixed(2)}'),
+                          trailing: SizedBox(
+                            width: 80,
+                            child: TextField(
+                              controller: ctrl,
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(
+                                labelText: 'Cant.',
+                              ),
+                              onChanged: (v) {
+                                final q = int.tryParse(v) ?? 0;
+                                if (q > 0) {
+                                  _quantities[p.id] = q;
+                                } else {
+                                  _quantities.remove(p.id);
+                                }
+                              },
                             ),
-                            onChanged: (v) {
-                              final q = int.tryParse(v) ?? 0;
-                              if (q > 0) {
-                                _quantities[p.id] = q;
-                              } else {
-                                _quantities.remove(p.id);
-                              }
-                            },
                           ),
                         ),
                       );

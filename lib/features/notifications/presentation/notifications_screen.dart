@@ -1,4 +1,5 @@
 import 'package:pirry_ledger_standard/shared/widgets/refreshable_content.dart';
+import 'package:pirry_ledger_standard/shared/widgets/standard_panels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -120,7 +121,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final inbox = ref.watch(inboxProvider);
-    final unread = inbox.asData?.value.any((notice) => !notice.isRead) ?? false;
+    final unread =
+        inbox.asData?.value.where((notice) => !notice.isRead).length ?? 0;
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !widget.isModal,
@@ -144,10 +147,37 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextButton.icon(
-              onPressed: !unread || _saving ? null : () => _read(null),
-              icon: const Icon(Icons.done_all),
-              label: Text(_saving ? 'Guardando…' : 'Marcar todos como leídos'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Card(
+                color: theme.colorScheme.primaryContainer,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        unread == 1
+                            ? '1 aviso sin leer'
+                            : '$unread avisos sin leer',
+                      ),
+                      TextButton.icon(
+                        onPressed: unread == 0 || _saving
+                            ? null
+                            : () => _read(null),
+                        icon: const Icon(Icons.done_all),
+                        label: Text(
+                          _saving ? 'Guardando…' : 'Marcar todos como leídos',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
             if (_error != null)
               Padding(
@@ -164,7 +194,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ),
                 data: (notices) {
                   if (notices.isEmpty) {
-                    return const Center(child: Text('Sin avisos.'));
+                    return const StandardFeedback(
+                      Icons.notifications_none_outlined,
+                      'Sin avisos.',
+                    );
                   }
                   return ListView.builder(
                     padding: const EdgeInsets.all(16),
@@ -175,6 +208,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                         const Duration(hours: 4),
                       );
                       return Card(
+                        color: notice.isRead
+                            ? null
+                            : theme.colorScheme.surfaceContainerHigh,
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
@@ -184,7 +220,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                 notice.subject,
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
-                              Text(notice.isRead ? 'Leído' : 'Sin leer'),
+                              StandardStatus(
+                                notice.isRead ? 'Leído' : 'Sin leer',
+                                notice.isRead
+                                    ? StandardStatusTone.neutral
+                                    : StandardStatusTone.warning,
+                              ),
                               const SizedBox(height: 8),
                               Text(notice.body),
                               Text('${date.toString().substring(0, 16)} (RD)'),

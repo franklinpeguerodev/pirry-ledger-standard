@@ -6,7 +6,7 @@ import 'package:pirry_ledger_core/features/auth/presentation/auth_controller.dar
 
 import '../../../providers.dart';
 import '../data/business_days_repository.dart';
-import '../../../shared/widgets/standard_brand.dart';
+import '../../../shared/widgets/standard_panels.dart';
 
 class BusinessDayScreen extends ConsumerStatefulWidget {
   const BusinessDayScreen({super.key});
@@ -144,10 +144,6 @@ class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
       'notDelivered': 'No entregadas',
     };
     return Scaffold(
-      appBar: AppBar(
-        title: const StandardBrand(),
-        actions: const [ProfileAction()],
-      ),
       body: RefreshableContent(
         onRefresh: () async {
           if (!_saving) await _load();
@@ -160,10 +156,7 @@ class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      Text(
-                        'Jornada de mi sucursal',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
+                      const StandardHeading('Jornada de mi sucursal'),
                       const SizedBox(height: 16),
                       if (_error != null) ...[
                         Text(
@@ -180,20 +173,25 @@ class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
                           ),
                       ],
                       if (day == null && _error == null)
-                        const Text(
+                        const StandardFeedback(
+                          Icons.event_outlined,
                           'La primera factura abrirá la jornada de tu sucursal.',
                         ),
                       if (day != null) ...[
-                        Text(
-                          day.businessDate,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        Text(
-                          day.isOpen
-                              ? (day.isReopened
-                                    ? 'Jornada reabierta'
-                                    : 'Jornada abierta')
-                              : 'Jornada cerrada',
+                        StandardMetric(
+                          icon: Icons.event_available_outlined,
+                          label: 'Fecha de la jornada',
+                          value: day.businessDate,
+                          detail: StandardStatus(
+                            day.isOpen
+                                ? (day.isReopened
+                                      ? 'Jornada reabierta'
+                                      : 'Jornada abierta')
+                                : 'Jornada cerrada',
+                            day.isOpen
+                                ? StandardStatusTone.success
+                                : StandardStatusTone.neutral,
+                          ),
                         ),
                         if (day.closing != null) ...[
                           const SizedBox(height: 24),
@@ -207,10 +205,12 @@ class _BusinessDayScreenState extends ConsumerState<BusinessDayScreen> {
                             'El efectivo corresponde a ventas de esta jornada. Los abonos de deuda se consultan por separado.',
                           ),
                           for (final entry in labels.entries)
-                            ListTile(
-                              title: Text(entry.value),
-                              trailing: Text(
-                                'RD\$ ${(day.closing![entry.key] ?? 0).toStringAsFixed(2)}',
+                            Card(
+                              child: ListTile(
+                                title: Text(entry.value),
+                                trailing: Text(
+                                  'RD\$ ${(day.closing![entry.key] ?? 0).toStringAsFixed(2)}',
+                                ),
                               ),
                             ),
                         ],

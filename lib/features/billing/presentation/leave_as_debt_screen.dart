@@ -1,5 +1,6 @@
 import 'package:pirry_ledger_standard/shared/widgets/standard_brand.dart';
 import 'package:flutter/material.dart';
+import 'package:pirry_ledger_standard/shared/widgets/standard_panels.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:pirry_ledger_core/core/http/api_exception.dart';
@@ -151,119 +152,106 @@ class _LeaveAsDebtScreenState extends ConsumerState<LeaveAsDebtScreen> {
         : null;
     return Scaffold(
       appBar: AppBar(title: const StandardBrand()),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text('Dejar como deuda', style: theme.textTheme.headlineSmall),
-          const SizedBox(height: 12),
-          Card(
-            color: theme.colorScheme.surfaceContainerLow,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    inv.isDelivery ? 'Delivery' : 'Mostrador',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Total de la factura',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                  Text(
-                    _money(inv.total),
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      color: theme.colorScheme.onSurface,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _nameCtrl,
-            enabled: !_submitting,
-            decoration: const InputDecoration(
-              labelText: 'Nombre del deudor',
-              prefixIcon: Icon(Icons.person_outline),
-            ),
-          ),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            title: const Text('Registrar pago parcial'),
-            value: _withPayment,
-            subtitle: Text(
-              _withPayment
-                  ? 'Cobra una parte ahora'
-                  : 'Deja pendiente el total',
-            ),
-            onChanged: _submitting
-                ? null
-                : (v) => setState(() => _withPayment = v),
-          ),
-          if (_withPayment) ...[
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final (value, label, icon) in const [
-                  ('Cash', 'Efectivo', Icons.payments_outlined),
-                  ('Transfer', 'Transferencia', Icons.account_balance_outlined),
-                ])
-                  ChoiceChip(
-                    avatar: Icon(icon),
-                    label: Text(label),
-                    selected: _method == value,
-                    selectedColor: theme.colorScheme.primaryContainer,
-                    onSelected: _submitting
-                        ? null
-                        : (_) => setState(() => _method = value),
-                  ),
-              ],
-            ),
+      body: StandardContent(
+        maxWidth: 600,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text('Dejar como deuda', style: theme.textTheme.headlineSmall),
             const SizedBox(height: 12),
+            StandardMetric(
+              icon: Icons.request_quote_outlined,
+              label: 'Total de la factura',
+              value: _money(inv.total),
+              detail: Text(inv.isDelivery ? 'Delivery' : 'Mostrador'),
+            ),
+            const SizedBox(height: 16),
             TextField(
-              controller: _amountCtrl,
+              controller: _nameCtrl,
               enabled: !_submitting,
               decoration: const InputDecoration(
-                labelText: 'Monto pagado ahora',
+                labelText: 'Nombre del deudor',
+                prefixIcon: Icon(Icons.person_outline),
               ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              onChanged: (_) => setState(() {}),
             ),
-          ],
-          const SizedBox(height: 16),
-          if (pending != null)
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.request_quote_outlined),
-                title: const Text('Queda en deuda'),
-                trailing: Text(
-                  _money(pending),
-                  style: theme.textTheme.titleMedium,
+            const SizedBox(height: 8),
+            SwitchListTile(
+              title: const Text('Registrar pago parcial'),
+              value: _withPayment,
+              subtitle: Text(
+                _withPayment
+                    ? 'Cobra una parte ahora'
+                    : 'Deja pendiente el total',
+              ),
+              onChanged: _submitting
+                  ? null
+                  : (v) => setState(() => _withPayment = v),
+            ),
+            if (_withPayment) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (value, label, icon) in const [
+                    ('Cash', 'Efectivo', Icons.payments_outlined),
+                    (
+                      'Transfer',
+                      'Transferencia',
+                      Icons.account_balance_outlined,
+                    ),
+                  ])
+                    ChoiceChip(
+                      avatar: Icon(icon),
+                      label: Text(label),
+                      selected: _method == value,
+                      selectedColor: theme.colorScheme.primaryContainer,
+                      onSelected: _submitting
+                          ? null
+                          : (_) => setState(() => _method = value),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _amountCtrl,
+                enabled: !_submitting,
+                decoration: const InputDecoration(
+                  labelText: 'Monto pagado ahora',
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            ],
+            const SizedBox(height: 16),
+            if (pending != null)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.request_quote_outlined),
+                  title: const Text('Queda en deuda'),
+                  trailing: Text(
+                    _money(pending),
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ),
               ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _submitting ? null : _submit,
+                child: _submitting
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Dejar en deuda'),
+              ),
             ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: _submitting ? null : _submit,
-              child: _submitting
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Dejar en deuda'),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

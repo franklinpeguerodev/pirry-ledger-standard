@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pirry_ledger_standard/shared/widgets/standard_panels.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:pirry_ledger_core/features/auth/presentation/auth_controller.dart';
@@ -78,7 +79,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           TextFormField(
             enabled: !auth.isLoading,
             controller: _currentController,
-            decoration: const InputDecoration(labelText: 'Contraseña actual'),
+            decoration: const InputDecoration(
+              labelText: 'Contraseña actual',
+              prefixIcon: Icon(Icons.lock_outline),
+            ),
             obscureText: true,
             validator: (v) => (v == null || v.isEmpty) ? 'Requerido' : null,
           ),
@@ -86,7 +90,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           TextFormField(
             enabled: !auth.isLoading,
             controller: _newController,
-            decoration: const InputDecoration(labelText: 'Nueva contraseña'),
+            decoration: const InputDecoration(
+              labelText: 'Nueva contraseña',
+              prefixIcon: Icon(Icons.lock_reset),
+            ),
             obscureText: true,
             validator: (v) => (v == null || v.isEmpty) ? 'Requerido' : null,
           ),
@@ -96,6 +103,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             controller: _confirmController,
             decoration: const InputDecoration(
               labelText: 'Confirmar nueva contraseña',
+              prefixIcon: Icon(Icons.lock_outline),
             ),
             obscureText: true,
             validator: (v) {
@@ -138,9 +146,12 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     }
     return Scaffold(
       appBar: AppBar(title: title),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [form, const SizedBox(height: 24), submit],
+      body: StandardContent(
+        maxWidth: 520,
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [form, const SizedBox(height: 24), submit],
+        ),
       ),
     );
   }

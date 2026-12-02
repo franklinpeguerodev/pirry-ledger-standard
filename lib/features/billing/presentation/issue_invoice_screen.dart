@@ -1,5 +1,5 @@
 import 'package:pirry_ledger_standard/shared/widgets/refreshable_content.dart';
-import 'package:pirry_ledger_standard/shared/widgets/standard_brand.dart';
+import 'package:pirry_ledger_standard/shared/widgets/standard_panels.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -351,44 +351,116 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const StandardBrand(),
-        actions: const [ProfileAction()],
-      ),
-      body: RefreshableContent(
-        onRefresh: () async {
-          if (!_submitting) {
-            await _load();
-            await _syncImages();
-          }
-        },
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : _error != null
-            ? Center(
-                child: Text(
-                  '$_error · Desliza hacia abajo para consultar de nuevo.',
+    final colors = Theme.of(context).colorScheme;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final showOrder = constraints.maxWidth >= 960;
+        return Scaffold(
+          body: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const StandardHeading(
+                      'Catálogo de caja',
+                      subtitle: 'Selecciona los productos del pedido',
+                    ),
+                    Expanded(
+                      child: RefreshableContent(
+                        onRefresh: () async {
+                          if (!_submitting) {
+                            await _load();
+                            await _syncImages();
+                          }
+                        },
+                        child: _loading
+                            ? const Center(child: CircularProgressIndicator())
+                            : _error != null
+                            ? StandardFeedback(
+                                Icons.cloud_off_outlined,
+                                '$_error · Desliza hacia abajo para consultar de nuevo.',
+                              )
+                            : _products.isEmpty
+                            ? const StandardFeedback(
+                                Icons.restaurant_menu_outlined,
+                                'No hay productos disponibles.',
+                              )
+                            : _buildCatalog(),
+                      ),
+                    ),
+                  ],
                 ),
-              )
-            : _products.isEmpty
-            ? const Center(child: Text('No hay productos disponibles.'))
-            : _buildCatalog(),
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(12),
-        child: FilledButton.icon(
-          onPressed: _quantities.isEmpty || _submitting ? null : _review,
-          icon: const Icon(Icons.shopping_basket_outlined),
-          label: Text(
-            _submitting
-                ? 'Emitiendo…'
-                : 'Emitir factura · ${_money(_totalCents)}',
+              ),
+              if (showOrder) ...[
+                const VerticalDivider(width: 1),
+                SizedBox(
+                  width: 308,
+                  child: ColoredBox(
+                    color: colors.surfaceContainerLow,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const StandardHeading('Pedido actual'),
+                        Expanded(
+                          child: _quantities.isEmpty
+                              ? const StandardFeedback(
+                                  Icons.shopping_basket_outlined,
+                                  'Agrega productos desde el catálogo.',
+                                )
+                              : ListView(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  children: [
+                                    for (final product in _products)
+                                      if (_quantities[product.id]
+                                          case final quantity?)
+                                        ListTile(
+                                          title: Text(product.name),
+                                          subtitle: Text(
+                                            '$quantity × ${_money((product.price * 100).round())}',
+                                          ),
+                                          trailing: Text(
+                                            _money(
+                                              (product.price * 100).round() *
+                                                  quantity,
+                                            ),
+                                          ),
+                                        ),
+                                  ],
+                                ),
+                        ),
+                        _buildOrderAction(context),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
-        ),
-      ),
+          bottomNavigationBar: showOrder ? null : _buildOrderAction(context),
+        );
+      },
     );
   }
+
+  Widget _buildOrderAction(BuildContext context) => ColoredBox(
+    color: Theme.of(context).colorScheme.surfaceContainerLow,
+    child: SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: FilledButton.icon(
+        onPressed: _quantities.isEmpty || _submitting ? null : _review,
+        icon: const Icon(Icons.shopping_basket_outlined),
+        label: Text(
+          _submitting
+              ? 'Emitiendo…'
+              : 'Emitir factura · ${_money(_totalCents)}',
+        ),
+      ),
+    ),
+  );
 
   Widget _buildCatalog() {
     final productsByCategory = <String?, List<Product>>{};
@@ -432,10 +504,10 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
           crossAxisCount: constraints.maxWidth < 340
               ? 1
               : (constraints.maxWidth / 190).floor().clamp(2, 5),
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
           mainAxisExtent:
-              280 +
+              300 +
               (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0, 50) *
                   6,
         );
@@ -445,11 +517,10 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
               if (name.isNotEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (products != null) const Divider(thickness: 1),
                         Semantics(
                           header: true,
                           child: Text(
@@ -465,7 +536,7 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
                 ),
               if (products != null)
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   sliver: SliverGrid.builder(
                     gridDelegate: gridDelegate,
                     itemCount: products.length,
@@ -502,7 +573,7 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              height: 112,
+              height: 128,
               child: ColoredBox(
                 color: colors.surfaceContainerHigh,
                 child: product.imageKey?.isNotEmpty == true
@@ -553,6 +624,7 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
                 ),
               ),
             ),
+            const Divider(height: 1),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -567,7 +639,7 @@ class _IssueInvoiceScreenState extends ConsumerState<IssueInvoiceScreen> {
                 IconButton(
                   tooltip: 'Agregar ${product.name}',
                   onPressed: _submitting ? null : () => _change(product, 1),
-                  icon: const Icon(Icons.add_circle_outline),
+                  icon: const Icon(Icons.add_circle_rounded),
                 ),
               ],
             ),
