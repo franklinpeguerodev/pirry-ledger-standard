@@ -4,9 +4,9 @@ import '../../../shared/widgets/standard_theme.dart';
 
 const loginBackgroundDecoration = BoxDecoration(
   gradient: RadialGradient(
-    center: Alignment(0, -.3),
+    center: Alignment(0, -.65),
     radius: 1.15,
-    colors: [Color(0xFF1B1B1E), Color(0xFF0D0D0F)],
+    colors: [Color(0xFF39161D), Color(0xFF0D0D0F)],
   ),
 );
 
@@ -20,7 +20,11 @@ class LoginBrand extends StatelessWidget {
         width: 60,
         height: 60,
         decoration: BoxDecoration(
-          color: standardRed,
+          gradient: const LinearGradient(
+            colors: [Color(0xFFD3414F), standardRed],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: Colors.white.withValues(alpha: .10)),
           boxShadow: [
@@ -42,7 +46,7 @@ class LoginBrand extends StatelessWidget {
         'Pirry Ledger',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.headlineSmall
-            ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -.6),
+            ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.6),
       ),
     ],
   );
@@ -91,7 +95,7 @@ class LoginPanel extends StatelessWidget {
               backgroundColor: standardRed,
               foregroundColor: Colors.white,
               minimumSize: const Size.fromHeight(54),
-              shape: RoundedRectangleBorder(borderRadius: fieldShape),
+              shape: const StadiumBorder(),
             ),
           ),
         ),

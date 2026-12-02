@@ -3,6 +3,32 @@
 La dependencia compartida `pirry_ledger_core` está fijada a la revisión
 publicada de Core 1.1.0 (`bc01ea6`). Flutter la resuelve desde Git.
 
+## Compatibilidad con el backend y diseño de caja
+
+El backend retiró el permiso de demostración `ViewSalesSummary` (RF-GP-05).
+En Mis solicitudes se pueden consultar las anulaciones y los registros históricos
+del resumen aparecen como «Resumen de ventas (retirado)».
+
+En tablet horizontal, Facturar muestra el catálogo y el pedido en paralelo
+cuando el área de trabajo tiene al menos 960 píxeles lógicos. En pantallas
+más estrechas, el botón inferior muestra el total y abre el borrador para
+revisarlo. Cambiar de orientación, abrir Cuenta o consultar Avisos conserva
+los productos elegidos. El pedido se envía al confirmar en el borrador.
+
+Para revisar los flujos, agrega un producto en Facturar, gira la tablet y
+comprueba que la cantidad y el total se conservan. Abre y cierra Cuenta y
+Avisos desde ese borrador. En Cuenta, entra a Mis solicitudes y comprueba
+el estado y motivo de las anulaciones, además del gesto de actualización.
+Desde Facturas, Deudas y Jornada verifica los estados que devuelve el servidor.
+
+Codex verificó este cambio con `flutter analyze --no-pub` sin incidencias,
+`flutter test --no-pub` con 35 pruebas aprobadas y
+`flutter build apk --debug --no-pub` con compilación correcta. La prueba de
+Mis solicitudes falló al detectar la acción retirada antes del cambio. La
+suite verifica el historial, la actualización por gesto, la conservación
+del borrador a 800 × 1280 y 1280 × 800 y el cierre de sesión desde Cuenta.
+La validación táctil en tablet con el backend real queda pendiente.
+
 ## Actualización de datos
 
 Deslizar hacia abajo vuelve a consultar Historial, detalle de factura, Jornada,

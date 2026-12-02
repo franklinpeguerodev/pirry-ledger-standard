@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'standard_brand.dart';
 import 'standard_menu_icon.dart';
 
 class StandardShell extends StatelessWidget {
@@ -41,38 +42,56 @@ class StandardShell extends StatelessWidget {
       final wide = constraints.maxWidth >= 840;
       final colors = Theme.of(context).colorScheme;
       return Scaffold(
-        body: Row(
-          children: [
-            if (wide) ...[
-              NavigationRail(
-                extended: true,
-                selectedIndex: shell.currentIndex,
-                onDestinationSelected: shell.goBranch,
-                destinations: [
-                  for (final item in destinations)
-                    NavigationRailDestination(
-                      icon: StandardMenuIcon(
-                        icon: item.icon,
-                        detail: item.detail,
+        appBar: AppBar(
+          title: const StandardBrand(),
+          actions: const [ProfileAction()],
+        ),
+        body: SafeArea(
+          top: false,
+          bottom: wide,
+          child: Row(
+            children: [
+              if (wide) ...[
+                NavigationRail(
+                  extended: true,
+                  minExtendedWidth: 152,
+                  backgroundColor: colors.surfaceContainerLow,
+                  indicatorColor: colors.primaryContainer,
+                  indicatorShape: const StadiumBorder(),
+                  groupAlignment: -.85,
+                  selectedLabelTextStyle: TextStyle(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  selectedIndex: shell.currentIndex,
+                  onDestinationSelected: shell.goBranch,
+                  destinations: [
+                    for (final item in destinations)
+                      NavigationRailDestination(
+                        icon: StandardMenuIcon(
+                          icon: item.icon,
+                          detail: item.detail,
+                        ),
+                        selectedIcon: StandardMenuIcon(
+                          icon: item.selected,
+                          detail: item.detail,
+                          selected: true,
+                        ),
+                        label: Text(item.label),
                       ),
-                      selectedIcon: StandardMenuIcon(
-                        icon: item.selected,
-                        detail: item.detail,
-                        selected: true,
-                      ),
-                      label: Text(item.label),
-                    ),
-                ],
-              ),
-              const VerticalDivider(width: 1),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+              ],
+              Expanded(child: shell),
             ],
-            Expanded(child: shell),
-          ],
+          ),
         ),
         bottomNavigationBar: wide
             ? null
             : NavigationBar(
-                backgroundColor: colors.surface,
+                backgroundColor: colors.surfaceContainerLow,
+                height: 68,
                 surfaceTintColor: Colors.transparent,
                 indicatorColor: colors.primaryContainer,
                 labelTextStyle: WidgetStatePropertyAll(

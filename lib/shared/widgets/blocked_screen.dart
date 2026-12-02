@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'standard_panels.dart';
+
 class BlockedScreen extends StatelessWidget {
   const BlockedScreen({super.key});
 
@@ -7,8 +9,9 @@ class BlockedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Acceso restringido')),
-      body: const Center(
-        child: Text('Esta app es solo para usuarios estandar.'),
+      body: const StandardFeedback(
+        Icons.lock_outline_rounded,
+        'Esta app es solo para usuarios estándar.',
       ),
     );
   }
