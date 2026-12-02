@@ -1,4 +1,5 @@
 import 'package:pirry_ledger_standard/shared/widgets/refreshable_content.dart';
+import 'package:pirry_ledger_standard/shared/widgets/standard_panels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -148,11 +149,13 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       appBar: AppBar(title: const Text('Productos')),
       body: RefreshableContent(
         onRefresh: _refreshCatalog,
-        child: Column(
-          children: [
-            if (_categories case final categories?) _buildFilters(categories),
-            Expanded(child: _buildResults()),
-          ],
+        child: StandardContent(
+          child: Column(
+            children: [
+              if (_categories case final categories?) _buildFilters(categories),
+              Expanded(child: _buildResults()),
+            ],
+          ),
         ),
       ),
     );
@@ -169,7 +172,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             ),
           )
         : _products.isEmpty
-        ? const Center(child: Text('Sin productos.'))
+        ? const StandardFeedback(Icons.inventory_2_outlined, 'Sin productos.')
         : _buildGroupedProducts(_categories ?? const []);
   }
 
@@ -198,6 +201,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     ];
 
     return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       itemCount: rows.length,
       itemBuilder: (context, index) {
         final row = rows[index];
@@ -219,7 +223,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             subtitle: description == null || description.isEmpty
                 ? null
                 : Text(description),
-            trailing: Text('\$${product.price.toStringAsFixed(2)}'),
+            trailing: Text(
+              'RD\$ ${product.price.toStringAsFixed(2)}',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
         );
       },

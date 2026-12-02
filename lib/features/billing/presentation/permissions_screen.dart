@@ -1,4 +1,5 @@
 import 'package:pirry_ledger_standard/shared/widgets/refreshable_content.dart';
+import 'package:pirry_ledger_standard/shared/widgets/standard_panels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pirry_ledger_core/core/http/api_exception.dart';
@@ -23,8 +24,6 @@ class PermissionsScreen extends ConsumerStatefulWidget {
 
 class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
   late Future<List<PermissionRequest>> _requests = _load();
-  bool _requesting = false;
-  String? _requestError;
 
   Future<List<PermissionRequest>> _load() async {
     final data =
@@ -48,65 +47,6 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
     }
   }
 
-  Future<void> _requestSummary() async {
-    setState(() {
-      _requesting = true;
-      _requestError = null;
-    });
-    try {
-      await ref
-          .read(apiClientProvider)
-          .post(
-            '/api/permissions/requests',
-            body: {'requestedPermission': 'ViewSalesSummary'},
-          );
-      if (mounted) _refresh();
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _requestError = error is ApiException
-              ? error.message
-              : 'No se pudo enviar la solicitud.';
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _requesting = false);
-    }
-  }
-
-  void _showSummary() {
-    final summary = ref
-        .read(apiClientProvider)
-        .get('/api/permissions/sales-summary');
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Resumen de ventas de ejemplo'),
-        content: FutureBuilder<dynamic>(
-          future: summary,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const LinearProgressIndicator();
-            }
-            if (snapshot.hasError) return Text(snapshot.error.toString());
-            final data = snapshot.data as Map<String, dynamic>;
-            return Text(
-              '${data['branch']} · ${data['date']}\n'
-              'Facturas: ${data['totalInvoices']}\n'
-              'Total: ${data['totalAmount']}',
-            );
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cerrar'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     const title = Text('Mis solicitudes');
@@ -114,27 +54,6 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
       onRefresh: _refresh,
       child: Column(
         children: [
-          Wrap(
-            spacing: 8,
-            children: [
-              TextButton(
-                onPressed: _requesting ? null : _requestSummary,
-                child: const Text('Solicitar acceso al resumen'),
-              ),
-              TextButton(
-                onPressed: _showSummary,
-                child: const Text('Ver resumen de ejemplo'),
-              ),
-            ],
-          ),
-          if (_requestError case final error?)
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                error,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
           Expanded(
             child: FutureBuilder<List<PermissionRequest>>(
               future: _requests,
@@ -154,16 +73,20 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                 }
                 final requests = snapshot.data!;
                 if (requests.isEmpty) {
-                  return const Center(child: Text('Sin solicitudes.'));
+                  return const StandardFeedback(
+                    Icons.assignment_outlined,
+                    'Sin solicitudes.',
+                  );
                 }
                 return ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   itemCount: requests.length,
                   itemBuilder: (context, index) {
                     final request = requests[index];
                     final permission = request.requestedPermission;
                     final title = switch (permission.split(':').first) {
                       'CancelInvoice' => 'Anulación de factura',
-                      'ViewSalesSummary' => 'Resumen de ventas',
+                      'ViewSalesSummary' => 'Resumen de ventas (retirado)',
                       _ => permission,
                     };
                     final state = switch (request.state) {
@@ -173,17 +96,28 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                       'Rejected' => 'Rechazada',
                       _ => request.state,
                     };
+                    final tone = switch (request.state) {
+                      'Approved' || 'Applied' => StandardStatusTone.success,
+                      'Rejected' => StandardStatusTone.danger,
+                      'Pending' => StandardStatusTone.warning,
+                      _ => StandardStatusTone.neutral,
+                    };
                     return Card(
                       child: ListTile(
+                        leading: const CircleAvatar(
+                          child: Icon(Icons.assignment_outlined),
+                        ),
                         title: Text(title),
-                        subtitle: Text(
-                          [
-                            state,
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 6),
+                            StandardStatus(state, tone),
                             if (permission.startsWith('CancelInvoice:'))
-                              'Factura: ${permission.split(':').last}',
+                              Text('Factura · ${permission.split(':').last}'),
                             if (request.rejectionReason case final reason?)
-                              reason,
-                          ].join('\n'),
+                              Text(reason),
+                          ],
                         ),
                       ),
                     );
